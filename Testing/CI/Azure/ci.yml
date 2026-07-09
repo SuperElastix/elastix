@@ -1,5 +1,5 @@
 variables:
-  ITKv5_VERSION: v5.4.6
+  ITKv5_VERSION: v6.0b02
   ITK_GIT_URL: https://github.com/InsightSoftwareConsortium/ITK
   ITKIMPACT_SOURCE_DIR: $(Agent.BuildDirectory)/ITKIMPACT
   ITK_SOURCE_DIR: $(Agent.BuildDirectory)/ITK-source
