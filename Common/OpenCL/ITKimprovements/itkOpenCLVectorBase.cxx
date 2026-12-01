@@ -18,8 +18,7 @@
 #include "../ITKimprovements/itkOpenCLVectorBase.h"
 #include "../ITKimprovements/itkOpenCLContext.h"
 
-// thread/SMP safe reference counter
-#include <vcl_atomic_count.h>
+#include <atomic>
 
 namespace itk
 {
@@ -58,7 +57,7 @@ public:
 
 
 public:
-  vcl_atomic_count              referenceCount;
+  std::atomic<int>              referenceCount;
   OpenCLVectorState             state;
   OpenCLContext *               context;
   cl_mem                        id;
