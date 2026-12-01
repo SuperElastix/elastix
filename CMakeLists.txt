@@ -35,10 +35,6 @@ option( ELASTIX_BUILD_EXECUTABLE "Build elastix and transformix as executable? (
 
 #---------------------------------------------------------------------
 option(ELASTIX_USE_OPENCL "Use OpenCL enabled GPU" OFF)
-set(_GPU_depends "")
-if(ELASTIX_USE_OPENCL)
-  list(APPEND _GPU_depends ITKGPUCommon)
-endif()
 
 # Propagate Torch_DIR to all subdirectories so that find_package(Torch REQUIRED) works in Components/Metrics/Impact/CMakeLists.txt
 set(Torch_DIR "${Torch_DIR}" CACHE PATH "Path to Torch CMake files")
@@ -83,7 +79,6 @@ find_package(ITK 5.4.1 REQUIRED COMPONENTS
     ITKThresholding
     ITKTransform
     ITKTransformFactory
-    ${_GPU_depends}
     ${_ITK_io_depends}
     )
 

@@ -58,7 +58,6 @@ add_library(elxOpenCL STATIC ${OpenCL_Files})
 # Link it against the necessary libraries.
 elastix_link_itk(elxOpenCL PUBLIC MODULES
   ITKCommon
-  ITKGPUCommon
   ITKTransform
   ITKImageGrid
   ITKSmoothing
