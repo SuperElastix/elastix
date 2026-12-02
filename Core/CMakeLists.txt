@@ -230,9 +230,7 @@ if(ELASTIX_BUILD_EXECUTABLE)
   endif()
 endif()
 
-# The library type (STATIC or SHARED) is determined by the parameter
-# BUILD_SHARED_LIBS.
-add_library(elastix_lib
+add_library(elastix_lib STATIC
   Main/elxLibUtilities.cxx
   Main/elxLibUtilities.h
   Main/elxParameterObject.cxx
@@ -278,9 +276,7 @@ if(ELASTIX_BUILD_EXECUTABLE)
   endif()
 endif()
 
-# The library type (STATIC or SHARED) is determined by the parameter
-# BUILD_SHARED_LIBS.
-add_library(transformix_lib
+add_library(transformix_lib STATIC
   Main/elxLibUtilities.cxx
   Main/elxLibUtilities.h
   Main/elxParameterObject.cxx
