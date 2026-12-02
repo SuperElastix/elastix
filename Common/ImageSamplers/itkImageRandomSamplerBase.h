@@ -74,6 +74,11 @@ public:
     m_RandomVariateGenerator = &randomVariateGenerator;
   }
 
+  void
+  SetSeed(SeedIntegerType seed)
+  {
+    m_Seed = seed;
+  }
 
   /** The input image dimension. */
   itkStaticConstMacro(InputImageDimension, unsigned int, Superclass::InputImageDimension);

@@ -40,7 +40,10 @@ ImageSamplerBase<TElastix>::BeforeRegistrationBase()
 
   if (auto * const randomSampler = dynamic_cast<itk::ImageRandomSamplerBase<InputImageType> *>(&sampler))
   {
-    randomSampler->SetRandomVariateGenerator(Superclass::GetRandomVariateGenerator());
+    itk::Statistics::MersenneTwisterRandomVariateGenerator & randomVariateGenerator =
+      Superclass::GetRandomVariateGenerator();
+    randomSampler->SetRandomVariateGenerator(randomVariateGenerator);
+    randomSampler->SetSeed(randomVariateGenerator.GetSeed() + 1);
   }
 }
 
