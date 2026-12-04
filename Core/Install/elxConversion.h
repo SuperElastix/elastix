@@ -19,6 +19,7 @@
 #define elxConversion_h
 
 #include "itkMatrix.h"
+#include "itkObject.h"
 
 #include <iterator>
 #include <map>
