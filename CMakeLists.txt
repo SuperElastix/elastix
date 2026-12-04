@@ -355,8 +355,10 @@ else()
     COPYONLY)
 endif()
 
-make_directory(${ELASTIX_HELP_DIR}/exampleinput)
-make_directory(${ELASTIX_HELP_DIR}/exampleoutput)
+file(MAKE_DIRECTORY
+  ${ELASTIX_HELP_DIR}/exampleinput
+  ${ELASTIX_HELP_DIR}/exampleoutput
+)
 
 set(ELX_EXAMPLEINPUTFILES
   fixed.mhd
