@@ -76,7 +76,7 @@ endif()
 if(NOT DEFINED CTEST_BINARY_DIRECTORY)
   set(CTEST_BINARY_DIRECTORY "${CTEST_DASHBOARD_ROOT}/Elastix-build")
 endif()
-make_directory(${CTEST_BINARY_DIRECTORY})
+file(MAKE_DIRECTORY ${CTEST_BINARY_DIRECTORY})
 
 # Look for a Subversion command-line client.
 if(NOT DEFINED CTEST_UPDATE_COMMAND)
