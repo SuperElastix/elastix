@@ -94,11 +94,11 @@ ComponentLoader::InstallSupportedImageTypes()
    */
 
   /** Call class<1>::DO(...) */
-  int _InstallDummy_SupportedImageTypes = InstallSupportedImagesRecursively<1>("Elastix", this->m_ComponentDatabase);
+  int _InstallDummy_SupportedImageTypes = InstallSupportedImagesRecursively<1>("Elastix", m_ComponentDatabase);
 
   if (_InstallDummy_SupportedImageTypes == 0)
   {
-    this->m_ImageTypeSupportInstalled = true;
+    m_ImageTypeSupportInstalled = true;
   }
 
   return _InstallDummy_SupportedImageTypes;
@@ -125,7 +125,7 @@ ComponentLoader::LoadComponents()
 #endif
 
   /** Generate the mapping between indices and image types */
-  if (!this->m_ImageTypeSupportInstalled)
+  if (!m_ImageTypeSupportInstalled)
   {
     if (const int installReturnCode{ this->InstallSupportedImageTypes() }; installReturnCode != 0)
     {
@@ -137,7 +137,7 @@ ComponentLoader::LoadComponents()
   log::info("Installing all components.");
 
   /** Fill the component database */
-  if (const int installReturnCode{ InstallAllComponents(this->m_ComponentDatabase) }; installReturnCode != 0)
+  if (const int installReturnCode{ InstallAllComponents(m_ComponentDatabase) }; installReturnCode != 0)
   {
     log::error("ERROR: Installing of at least one of components failed.");
     return installReturnCode;
