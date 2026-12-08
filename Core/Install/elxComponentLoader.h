@@ -71,7 +71,7 @@ protected:
 
   ComponentDatabasePointer m_ComponentDatabase;
 
-  bool m_ImageTypeSupportInstalled;
+  bool m_ImageTypeSupportInstalled{ false };
   virtual int
   InstallSupportedImageTypes();
 
