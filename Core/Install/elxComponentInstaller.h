@@ -35,26 +35,19 @@ public:
   static int
   DO(ComponentDatabase * componentDatabase)
   {
+    static_assert(VIndex > 0);
+    static_assert(VIndex <= NrOfSupportedImageTypes);
+
     using ElastixType = typename ElastixTypedef<VIndex>::ElastixType;
     const auto name = TComponent<ElastixType>::elxGetClassNameStatic();
     const int  dummy = InstallFunctions<TComponent<ElastixType>>::InstallComponent(name, VIndex, componentDatabase);
-    if (ElastixTypedef<VIndex + 1>::IsDefined)
+
+    if constexpr (ElastixTypedef<VIndex + 1>::IsDefined)
     {
+      static_assert(VIndex < NrOfSupportedImageTypes);
       return ComponentInstaller<TComponent, VIndex + 1>::DO(componentDatabase);
     }
     return dummy;
-  }
-};
-
-
-template <template <typename TElastix> class TComponent>
-class ComponentInstaller<TComponent, NrOfSupportedImageTypes + 1>
-{
-public:
-  static int
-  DO(ComponentDatabase * /** componentDatabase */)
-  {
-    return 0;
   }
 };
 
