@@ -69,9 +69,6 @@ protected:
   ComponentLoader();
   ~ComponentLoader() override;
 
-  virtual int
-  InstallSupportedImageTypes();
-
 private:
   ComponentDatabasePointer m_ComponentDatabase;
 

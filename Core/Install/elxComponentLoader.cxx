@@ -61,6 +61,27 @@ InstallSupportedImagesRecursively(const ComponentDatabase::ComponentDescriptionT
   }
   return (dummy1 + dummy2);
 }
+
+/**
+ * *************** InstallSupportedImageTypes ********************
+ */
+int
+InstallSupportedImageTypes(ComponentDatabase * componentDatabase)
+{
+  /**
+   * Method: A recursive template was defined at the top of this file, that
+   * installs support for all combinations of ImageTypes defined in
+   * elxSupportedImageTypes.h
+   *
+   * Result: The VIndices are stored in the elx::ComponentDatabase::IndexMap.
+   * The New() functions of ElastixTemplate<> in the
+   * elx::ComponentDatabase::CreatorMap, with key "Elastix".
+   */
+
+  return InstallSupportedImagesRecursively<1>("Elastix", componentDatabase);
+
+} // end InstallSupportedImageTypes
+
 } // namespace
 
 
@@ -76,35 +97,6 @@ ComponentLoader::ComponentLoader() = default;
  */
 
 ComponentLoader::~ComponentLoader() = default;
-
-
-/**
- * *************** InstallSupportedImageTypes ********************
- */
-int
-ComponentLoader::InstallSupportedImageTypes()
-{
-  /**
-   * Method: A recursive template was defined at the top of this file, that
-   * installs support for all combinations of ImageTypes defined in
-   * elxSupportedImageTypes.h
-   *
-   * Result: The VIndices are stored in the elx::ComponentDatabase::IndexMap.
-   * The New() functions of ElastixTemplate<> in the
-   * elx::ComponentDatabase::CreatorMap, with key "Elastix".
-   */
-
-  /** Call class<1>::DO(...) */
-  int _InstallDummy_SupportedImageTypes = InstallSupportedImagesRecursively<1>("Elastix", m_ComponentDatabase);
-
-  if (_InstallDummy_SupportedImageTypes == 0)
-  {
-    m_ImageTypeSupportInstalled = true;
-  }
-
-  return _InstallDummy_SupportedImageTypes;
-
-} // end InstallSupportedImageTypes
 
 
 /**
@@ -128,11 +120,12 @@ ComponentLoader::LoadComponents()
   /** Generate the mapping between indices and image types */
   if (!m_ImageTypeSupportInstalled)
   {
-    if (const int installReturnCode{ this->InstallSupportedImageTypes() }; installReturnCode != 0)
+    if (const int installReturnCode{ InstallSupportedImageTypes(m_ComponentDatabase) }; installReturnCode != 0)
     {
       log::error("ERROR: ImageTypeSupport installation failed. ");
       return installReturnCode;
     }
+    m_ImageTypeSupportInstalled = true;
   } // end if !ImageTypeSupportInstalled
 
   log::info("Installing all components.");
