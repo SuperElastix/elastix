@@ -41,6 +41,9 @@ namespace elastix
 template <ComponentDatabase::IndexType VIndex>
 class _installsupportedimagesrecursively
 {
+  static_assert(VIndex > 0);
+  static_assert(VIndex <= NrOfSupportedImageTypes);
+
 public:
   /** ElastixTypedef is defined in elxSupportedImageTypes.h, by means of the
    * the elxSupportedImageTypesMacro */
@@ -54,8 +57,9 @@ public:
     int dummy1 = InstallFunctions<ElastixType>::InstallComponent(name, VIndex, cdb);
     int dummy2 = cdb->SetIndex(
       ET::FixedPixelTypeString, ET::FixedDimension, ET::MovingPixelTypeString, ET::MovingDimension, VIndex);
-    if (ElastixTypedef<VIndex + 1>::IsDefined)
+    if constexpr (ElastixTypedef<VIndex + 1>::IsDefined)
     {
+      static_assert(VIndex < NrOfSupportedImageTypes);
       return _installsupportedimagesrecursively<VIndex + 1>::DO(name, cdb);
     }
     return (dummy1 + dummy2);
@@ -63,21 +67,6 @@ public:
 };
 
 // end template class
-
-/** To prevent an infinite loop, DO() does nothing in class<lastImageTypeCombination> */
-template <>
-class _installsupportedimagesrecursively<NrOfSupportedImageTypes + 1>
-{
-public:
-  using ComponentDescriptionType = ComponentDatabase::ComponentDescriptionType;
-  static int
-  DO(const ComponentDescriptionType & /** name */, ComponentDatabase * /** cdb */)
-  {
-    return 0;
-  }
-};
-
-// end template class specialization
 
 /**
  * ****************** Constructor ********************************
