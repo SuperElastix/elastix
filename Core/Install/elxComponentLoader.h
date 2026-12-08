@@ -69,14 +69,13 @@ protected:
   ComponentLoader();
   ~ComponentLoader() override;
 
-  ComponentDatabasePointer m_ComponentDatabase;
-
-  bool m_ImageTypeSupportInstalled{ false };
   virtual int
   InstallSupportedImageTypes();
 
 private:
-  /** Standard private (copy)constructor. */
+  ComponentDatabasePointer m_ComponentDatabase;
+
+  bool m_ImageTypeSupportInstalled{ false };
 };
 
 } // end namespace elastix
