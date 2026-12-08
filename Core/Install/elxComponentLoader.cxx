@@ -131,21 +131,20 @@ int
 ComponentLoader::LoadComponents()
 {
 #ifndef ELX_NO_FILESYSTEM_ACCESS
-  // Retrieve those IOFactoryRegisterManager instances, just to ensure that they are really constructed.
-  const volatile auto ioFactoryRegisterManagerInstances =
-    std::make_tuple(itk::ImageIOFactoryRegisterManagerInstance,
-                    itk::MeshIOFactoryRegisterManagerInstance,
-                    itk::TransformIOFactoryRegisterManagerInstance);
-  (void)ioFactoryRegisterManagerInstances;
+  {
+    // Retrieve those IOFactoryRegisterManager instances, just to ensure that they are really constructed.
+    const volatile auto ioFactoryRegisterManagerInstances =
+      std::make_tuple(itk::ImageIOFactoryRegisterManagerInstance,
+                      itk::MeshIOFactoryRegisterManagerInstance,
+                      itk::TransformIOFactoryRegisterManagerInstance);
+    (void)ioFactoryRegisterManagerInstances;
+  }
 #endif
-
-  int installReturnCode = 0;
 
   /** Generate the mapping between indices and image types */
   if (!this->m_ImageTypeSupportInstalled)
   {
-    installReturnCode = this->InstallSupportedImageTypes();
-    if (installReturnCode != 0)
+    if (const int installReturnCode{ this->InstallSupportedImageTypes() }; installReturnCode != 0)
     {
       log::error("ERROR: ImageTypeSupport installation failed. ");
       return installReturnCode;
@@ -155,9 +154,7 @@ ComponentLoader::LoadComponents()
   log::info("Installing all components.");
 
   /** Fill the component database */
-  installReturnCode = InstallAllComponents(this->m_ComponentDatabase);
-
-  if (installReturnCode)
+  if (const int installReturnCode{ InstallAllComponents(this->m_ComponentDatabase) }; installReturnCode != 0)
   {
     log::error("ERROR: Installing of at least one of components failed.");
     return installReturnCode;
