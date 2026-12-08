@@ -29,8 +29,6 @@
 #  include <itkTransformIOFactoryRegisterManager.h>
 #endif
 
-#include <iostream>
-#include <string>
 #include <tuple>
 
 namespace elastix
