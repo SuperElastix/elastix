@@ -33,14 +33,14 @@ class ComponentInstaller
 {
 public:
   static int
-  DO(ComponentDatabase * cdb)
+  DO(ComponentDatabase * componentDatabase)
   {
     using ElastixType = typename ElastixTypedef<VIndex>::ElastixType;
     const auto name = TComponent<ElastixType>::elxGetClassNameStatic();
-    const int  dummy = InstallFunctions<TComponent<ElastixType>>::InstallComponent(name, VIndex, cdb);
+    const int  dummy = InstallFunctions<TComponent<ElastixType>>::InstallComponent(name, VIndex, componentDatabase);
     if (ElastixTypedef<VIndex + 1>::IsDefined)
     {
-      return ComponentInstaller<TComponent, VIndex + 1>::DO(cdb);
+      return ComponentInstaller<TComponent, VIndex + 1>::DO(componentDatabase);
     }
     return dummy;
   }
@@ -52,7 +52,7 @@ class ComponentInstaller<TComponent, NrOfSupportedImageTypes + 1>
 {
 public:
   static int
-  DO(ComponentDatabase * /** cdb */)
+  DO(ComponentDatabase * /** componentDatabase */)
   {
     return 0;
   }

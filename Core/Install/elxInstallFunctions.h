@@ -73,9 +73,9 @@ public:
    * of AnyItkObjectType in the ComponentDatabase. Returns 0 in
    * case of no errors.  */
   static int
-  InstallComponent(const ComponentDescriptionType & name, IndexType i, ComponentDatabase * cdb)
+  InstallComponent(const ComponentDescriptionType & name, IndexType i, ComponentDatabase * componentDatabase)
   {
-    return cdb->SetCreator(name, i, Self::Creator);
+    return componentDatabase->SetCreator(name, i, Self::Creator);
   }
 };
 
