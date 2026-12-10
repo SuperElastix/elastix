@@ -40,7 +40,8 @@ namespace
  * InstallSupportedImagesRecursively<N+1> */
 template <ComponentDatabase::IndexType VIndex>
 int
-InstallSupportedImagesRecursively(const ComponentDatabase::ComponentDescriptionType & name, ComponentDatabase * cdb)
+InstallSupportedImagesRecursively(const ComponentDatabase::ComponentDescriptionType & name,
+                                  ComponentDatabase *                                 componentDatabase)
 {
   static_assert(VIndex > 0);
   static_assert(VIndex <= NrOfSupportedImageTypes);
@@ -49,14 +50,14 @@ InstallSupportedImagesRecursively(const ComponentDatabase::ComponentDescriptionT
   using ET = ElastixTypedef<VIndex>;
   using ElastixType = typename ET::ElastixType;
 
-  int dummy1 = InstallFunctions<ElastixType>::InstallComponent(name, VIndex, cdb);
-  int dummy2 =
-    cdb->SetIndex(ET::FixedPixelTypeString, ET::FixedDimension, ET::MovingPixelTypeString, ET::MovingDimension, VIndex);
+  int dummy1 = InstallFunctions<ElastixType>::InstallComponent(name, VIndex, componentDatabase);
+  int dummy2 = componentDatabase->SetIndex(
+    ET::FixedPixelTypeString, ET::FixedDimension, ET::MovingPixelTypeString, ET::MovingDimension, VIndex);
 
   if constexpr (ElastixTypedef<VIndex + 1>::IsDefined)
   {
     static_assert(VIndex < NrOfSupportedImageTypes);
-    return InstallSupportedImagesRecursively<VIndex + 1>(name, cdb);
+    return InstallSupportedImagesRecursively<VIndex + 1>(name, componentDatabase);
   }
   return (dummy1 + dummy2);
 }

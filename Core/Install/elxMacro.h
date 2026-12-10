@@ -87,17 +87,17 @@
  * IMPORTANT: only one template argument <class TElastix> is allowed. Not more,
  * not less.
  *
- * Details: a function "int _classname##InstallComponent( _cdb )" is defined.
+ * Details: a function "int _classname##InstallComponent( componentDatabase )" is defined.
  * In this function a ComponentInstaller template is instantiated.
- * It contains the ElastixTypedef<VIndex>, and recursive function DO(cdb).
+ * It contains the ElastixTypedef<VIndex>, and recursive function DO(componentDatabase).
  * DO installs the component for all defined ElastixTypedefs (so for all
  * supported image types).
  *
  */
-#define elxInstallMacro(_classname)                                                                  \
-  extern "C" ELX_PLUGIN_EXPORT int _classname##InstallComponent(::elastix::ComponentDatabase * _cdb) \
-  {                                                                                                  \
-    return ::elastix::ComponentInstaller<::elastix::_classname>::DO(_cdb);                           \
+#define elxInstallMacro(_classname)                                                                               \
+  extern "C" ELX_PLUGIN_EXPORT int _classname##InstallComponent(::elastix::ComponentDatabase * componentDatabase) \
+  {                                                                                                               \
+    return ::elastix::ComponentInstaller<::elastix::_classname>::DO(componentDatabase);                           \
   } // ignore semicolon
 
 /**
