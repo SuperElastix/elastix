@@ -156,9 +156,6 @@ public:
   /** Typedef from Superclass. */
   using typename Superclass::RegistrationType;
 
-  using CommandLineArgumentMapType = Configuration ::CommandLineArgumentMapType;
-  using CommandLineEntryType = Configuration ::CommandLineEntryType;
-
   /** Elastix typedef's. */
   using CoordinateType = ElastixBase::CoordinateType;
   using FixedImageType = typename TElastix::FixedImageType;
