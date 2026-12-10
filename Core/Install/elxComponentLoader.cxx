@@ -33,40 +33,35 @@
 
 namespace elastix
 {
-/**
- * Definition of class template, needed in InstallSupportedImageTypes()
- */
 
-/** Define a class<N> with a method DO(...) that calls class<N+1>::DO(...) */
+namespace
+{
+/* Definition of function template, needed in InstallSupportedImageTypes(). InstallSupportedImagesRecursively<N> calls
+ * InstallSupportedImagesRecursively<N+1> */
 template <ComponentDatabase::IndexType VIndex>
-class _installsupportedimagesrecursively
+int
+InstallSupportedImagesRecursively(const ComponentDatabase::ComponentDescriptionType & name, ComponentDatabase * cdb)
 {
   static_assert(VIndex > 0);
   static_assert(VIndex <= NrOfSupportedImageTypes);
 
-public:
-  /** ElastixTypedef is defined in elxSupportedImageTypes.h, by means of the
-   * the elxSupportedImageTypesMacro */
+  // ElastixTypedef is defined in elxSupportedImageTypes.h, by means of the elxSupportedImageTypeMacro.
   using ET = ElastixTypedef<VIndex>;
   using ElastixType = typename ET::ElastixType;
-  using ComponentDescriptionType = ComponentDatabase::ComponentDescriptionType;
 
-  static int
-  DO(const ComponentDescriptionType & name, ComponentDatabase * cdb)
+  int dummy1 = InstallFunctions<ElastixType>::InstallComponent(name, VIndex, cdb);
+  int dummy2 =
+    cdb->SetIndex(ET::FixedPixelTypeString, ET::FixedDimension, ET::MovingPixelTypeString, ET::MovingDimension, VIndex);
+
+  if constexpr (ElastixTypedef<VIndex + 1>::IsDefined)
   {
-    int dummy1 = InstallFunctions<ElastixType>::InstallComponent(name, VIndex, cdb);
-    int dummy2 = cdb->SetIndex(
-      ET::FixedPixelTypeString, ET::FixedDimension, ET::MovingPixelTypeString, ET::MovingDimension, VIndex);
-    if constexpr (ElastixTypedef<VIndex + 1>::IsDefined)
-    {
-      static_assert(VIndex < NrOfSupportedImageTypes);
-      return _installsupportedimagesrecursively<VIndex + 1>::DO(name, cdb);
-    }
-    return (dummy1 + dummy2);
+    static_assert(VIndex < NrOfSupportedImageTypes);
+    return InstallSupportedImagesRecursively<VIndex + 1>(name, cdb);
   }
-};
+  return (dummy1 + dummy2);
+}
+} // namespace
 
-// end template class
 
 /**
  * ****************** Constructor ********************************
@@ -99,8 +94,7 @@ ComponentLoader::InstallSupportedImageTypes()
    */
 
   /** Call class<1>::DO(...) */
-  int _InstallDummy_SupportedImageTypes =
-    _installsupportedimagesrecursively<1>::DO("Elastix", this->m_ComponentDatabase);
+  int _InstallDummy_SupportedImageTypes = InstallSupportedImagesRecursively<1>("Elastix", this->m_ComponentDatabase);
 
   if (_InstallDummy_SupportedImageTypes == 0)
   {
