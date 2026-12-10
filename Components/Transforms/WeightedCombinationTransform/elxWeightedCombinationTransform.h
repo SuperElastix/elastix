@@ -143,8 +143,6 @@ public:
   using typename Superclass2::MovingImageType;
   using ITKBaseType = typename Superclass2::ITKBaseType;
   using CombinationTransformType = typename Superclass2::CombinationTransformType;
-  using typename Superclass2::CommandLineArgumentMapType;
-  using typename Superclass2::CommandLineEntryType;
 
   /** Extra typedefs */
   using WeightedCombinationTransformPointer = typename WeightedCombinationTransformType::Pointer;

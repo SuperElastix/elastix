@@ -223,8 +223,7 @@ WeightedCombinationTransformElastix<TElastix>::LoadSubTransforms()
     const auto configurationSubTransform = Configuration::New();
 
     /** Create argmapInitialTransform. */
-    CommandLineArgumentMapType argmapSubTransform;
-    argmapSubTransform.insert(CommandLineEntryType("-tp", subTransformFileName));
+    Configuration::CommandLineArgumentMapType argmapSubTransform{ { "-tp", subTransformFileName } };
 
     int initfailure = configurationSubTransform->Initialize(argmapSubTransform);
     if (initfailure != 0)
