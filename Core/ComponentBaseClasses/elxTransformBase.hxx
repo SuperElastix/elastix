@@ -472,11 +472,11 @@ TransformBase<TElastix>::ReadInitialTransformFromConfiguration(
   const Configuration::ConstPointer configurationInitialTransform)
 {
   /** Read the InitialTransform name. */
-  ComponentDescriptionType initialTransformName = "AffineTransform";
+  ComponentDatabase::ComponentDescriptionType initialTransformName = "AffineTransform";
   configurationInitialTransform->ReadParameter(initialTransformName, "Transform", 0);
 
   /** Create an InitialTransform. */
-  if (const PtrToCreator testcreator =
+  if (const ComponentDatabase::PtrToCreator testcreator =
         ElastixMain::GetComponentDatabase().GetCreator(initialTransformName, this->m_Elastix->GetDBIndex()))
   {
     const itk::Object::Pointer initialTransform = testcreator();

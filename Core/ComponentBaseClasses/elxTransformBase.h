@@ -164,10 +164,6 @@ public:
   using FixedImageType = typename TElastix::FixedImageType;
   using MovingImageType = typename TElastix::MovingImageType;
 
-  /** Typedef's from ComponentDatabase. */
-  using ComponentDescriptionType = ComponentDatabase::ComponentDescriptionType;
-  using PtrToCreator = ComponentDatabase::PtrToCreator;
-
   /** Get the dimension of the fixed image. */
   itkStaticConstMacro(FixedImageDimension, unsigned int, FixedImageType::ImageDimension);
 

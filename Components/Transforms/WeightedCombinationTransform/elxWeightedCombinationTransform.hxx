@@ -233,11 +233,11 @@ WeightedCombinationTransformElastix<TElastix>::LoadSubTransforms()
     }
 
     /** Read the SubTransform name. */
-    typename Superclass2::ComponentDescriptionType subTransformName = "AffineTransform";
+    ComponentDatabase::ComponentDescriptionType subTransformName = "AffineTransform";
     configurationSubTransform->ReadParameter(subTransformName, "Transform", 0);
 
     /** Create a SubTransform. */
-    if (const typename Superclass2::PtrToCreator creator =
+    if (const ComponentDatabase::PtrToCreator creator =
           ElastixMain::GetComponentDatabase().GetCreator(subTransformName, this->m_Elastix->GetDBIndex()))
     {
       if (const itk::Object::Pointer subTransform = creator())
