@@ -64,7 +64,7 @@ public:
   using ITKBaseType = itk::InterpolateImageFunction<InputImageType, CoordinateType>;
 
   /** Typedef that is used in the elastix dll version. */
-  using ParameterMapType = typename ElastixType::ParameterMapType;
+  using ParameterMapType = itk::ParameterMapInterface::ParameterMapType;
 
   /** Retrieves this object as ITKBaseType. */
   ITKBaseType *

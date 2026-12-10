@@ -196,7 +196,7 @@ public:
 
 
   /** Typedef that is used in the elastix dll version. */
-  using ParameterMapType = typename TElastix::ParameterMapType;
+  using ParameterMapType = itk::ParameterMapInterface::ParameterMapType;
 
   /** Retrieves this object as ITKBaseType. */
   ITKBaseType *
