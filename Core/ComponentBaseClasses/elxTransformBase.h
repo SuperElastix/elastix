@@ -401,9 +401,6 @@ private:
   const InitialTransformType *
   GetInitialTransform() const;
 
-  /** Get the TransformParameterFileName. */
-  itkGetStringMacro(TransformParameterFileName);
-
   /** Function to transform coordinates from fixed to moving image. */
   void
   TransformPointsSomePoints(const std::string & filename) const;
@@ -440,7 +437,7 @@ private:
     }
 
     const auto t0 = dynamic_cast<const Self *>(initialTransform);
-    return t0->GetTransformParameterFileName();
+    return t0->m_TransformParameterFileName;
   }
 
   virtual ParameterMapType
