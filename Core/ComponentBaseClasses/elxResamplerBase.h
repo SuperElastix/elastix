@@ -114,7 +114,7 @@ public:
   using OutputPixelType = typename ITKBaseType::PixelType;
 
   /** Typedef that is used in the elastix dll version. */
-  using ParameterMapType = typename ElastixType::ParameterMapType;
+  using ParameterMapType = itk::ParameterMapInterface::ParameterMapType;
 
   /** Get the ImageDimension. */
   itkStaticConstMacro(ImageDimension, unsigned int, OutputImageType::ImageDimension);
