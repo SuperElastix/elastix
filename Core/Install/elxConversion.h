@@ -28,7 +28,8 @@
 
 namespace itk
 {
-// Forward declaration from ITK header <itkOptimizerParameters.h>.
+// Forward declarations from ITK:
+class Object;
 template <typename>
 class ITK_TEMPLATE_EXPORT OptimizerParameters;
 } // namespace itk
