@@ -10,6 +10,7 @@ set(ELX_COMMON_GTEST_SOURCES
   elxTransformIOGTest.cxx
   itkAdvancedImageToImageMetricGTest.cxx
   itkAdvancedMeanSquaresImageToImageMetricGTest.cxx
+  itkCombinationImageToImageMetricGTest.cxx
   itkComputeImageExtremaFilterGTest.cxx
   itkCorrespondingPointsEuclideanDistancePointMetricGTest.cxx
   itkGridScheduleComputerGTest.cxx
@@ -60,6 +61,7 @@ endif()
 
 target_include_directories(CommonGTest PRIVATE
   ${elastix_SOURCE_DIR}/Components/Metrics
+  ${elastix_SOURCE_DIR}/Components/Registrations
   ${elastix_SOURCE_DIR}/Components/ResampleInterpolators
   ${elastix_SOURCE_DIR}/Components/Resamplers
   ${elastix_SOURCE_DIR}/Components/Transforms
