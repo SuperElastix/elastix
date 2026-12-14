@@ -302,9 +302,6 @@ ElastixBase::BeforeAllBase()
 int
 ElastixBase::BeforeAllTransformixBase()
 {
-  /** Declare the return value and initialize it. */
-  int returndummy = 0;
-
   /** Print to log file. */
   log::info("ELASTIX version: " ELASTIX_VERSION_STRING);
 
@@ -355,7 +352,7 @@ ElastixBase::BeforeAllTransformixBase()
   /** Retrieve the very important UseDirectionCosines parameter. */
   m_Configuration->ReadParameter(m_UseDirectionCosines, "UseDirectionCosines", 0);
 
-  return returndummy;
+  return 0;
 
 } // end BeforeAllTransformixBase()
 

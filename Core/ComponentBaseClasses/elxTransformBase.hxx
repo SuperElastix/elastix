@@ -92,9 +92,6 @@ TransformBase<TElastix>::BeforeAllTransformix()
 {
   const Configuration & configuration = itk::Deref(Superclass::GetConfiguration());
 
-  /** Declare the return value and initialize it. */
-  int returndummy = 0;
-
   /** Check for appearance of "-ipp". */
   if (const std::string commandLineArgument = configuration.GetCommandLineArgument("-ipp");
       !commandLineArgument.empty())
@@ -136,7 +133,7 @@ TransformBase<TElastix>::BeforeAllTransformix()
   }
 
   /** Return a value. */
-  return returndummy;
+  return 0;
 
 } // end BeforeAllTransformix()
 
