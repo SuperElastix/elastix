@@ -291,8 +291,8 @@ main(int argc, char ** argv)
     /** Clean up. */
     transformix = nullptr;
 
-    /** Exit and return the error code. */
-    return returndummy;
+    /** Exit successfully. */
+    return 0;
   }
   catch (const std::exception & stdException)
   {

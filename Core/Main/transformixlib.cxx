@@ -217,8 +217,8 @@ TRANSFORMIX::TransformImage(ImagePointer                          inputImage,
   /** Clean up. */
   transformix = nullptr;
 
-  /** Exit and return the error code. */
-  return returndummy;
+  /** Exit successfully. */
+  return 0;
 
 } // end TransformImage()
 
