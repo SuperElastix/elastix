@@ -313,6 +313,12 @@ if(MSVC)
   endif()
 endif()
 
+# Increases address capacity, like /bigobj for MSVC. Needed by the GNU assembler
+# (MinGW GCC) for objects with more than 32768 sections. Clang does not need it.
+if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  add_compile_options(-Wa,-mbig-obj)
+endif()
+
 #---------------------------------------------------------------------
 # Process the sub-directories
 
