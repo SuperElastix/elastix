@@ -26,7 +26,8 @@ namespace elastix
 void
 LibUtilities::SetParameterValueAndWarnOnOverride(ParameterMapType &  parameterMap,
                                                  const std::string & parameterName,
-                                                 const std::string & parameterValue)
+                                                 const std::string & parameterValue,
+                                                 const log &         logger)
 {
   if (const auto found = parameterMap.find(parameterName); found == parameterMap.end())
   {
@@ -37,8 +38,8 @@ LibUtilities::SetParameterValueAndWarnOnOverride(ParameterMapType &  parameterMa
     if (found->second.size() != 1 || found->second.front() != parameterValue)
     {
       found->second = { parameterValue };
-      log::warn("WARNING: The values of parameter \"" + parameterName +
-                "\" are automatically overridden!\n  The value \"" + parameterValue + "\" is used instead.");
+      logger.warn("WARNING: The values of parameter \"" + parameterName +
+                  "\" are automatically overridden!\n  The value \"" + parameterValue + "\" is used instead.");
     }
   }
 }

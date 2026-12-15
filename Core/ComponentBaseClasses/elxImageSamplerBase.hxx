@@ -71,8 +71,8 @@ ImageSamplerBase<TElastix>::BeforeEachResolutionBase()
     bool ret = this->GetAsITKBaseType()->SelectingNewSamplesOnUpdateSupported();
     if (!ret)
     {
-      log::warn(std::ostringstream{} << "WARNING: You want to select new samples every iteration,\n"
-                                     << "but the selected ImageSampler is not suited for that.");
+      this->GetLogger().warn(std::ostringstream{} << "WARNING: You want to select new samples every iteration,\n"
+                                                  << "but the selected ImageSampler is not suited for that.");
     }
   }
 } // end BeforeEachResolutionBase()

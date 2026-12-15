@@ -138,15 +138,20 @@ TransformixFilter<TImage>::GenerateData()
   // Setup log file
   const std::string logFileName = m_OutputDirectory + (m_LogFileName.empty() ? "transformix.log" : m_LogFileName);
 
-  // Setup logging.
-  const elx::log::guard logGuard(logFileName,
-                                 m_EnableOutput && m_LogToFile,
-                                 m_EnableOutput && m_LogToConsole,
-                                 static_cast<elastix::log::level>(m_LogLevel));
+  // Setup logging. This transformation has its own logger, which is shared with its elastix components.
+  const elx::log logger(logFileName,
+                        m_EnableOutput && m_LogToFile,
+                        m_EnableOutput && m_LogToConsole,
+                        static_cast<elastix::log::level>(m_LogLevel));
+
+  // Ensure that the log file is closed at the end of this function, even though some of the components (having a copy
+  // of the logger) are still alive then.
+  const elx::log::guard logGuard(logger);
 
   // Instantiate transformix
   const auto transformixMain = elx::TransformixMain::New();
   m_TransformixMain = transformixMain;
+  transformixMain->SetLogger(logger);
 
   // Get ParameterMap
   ParameterObjectPointer transformParameterObject = this->GetTransformParameterObject();
@@ -178,16 +183,17 @@ TransformixFilter<TImage>::GenerateData()
   {
     // Adjust the local transformParameterMap according to this m_Transform.
 
-    const auto transformToMap = [](const itk::TransformBase & transform, auto & transformParameterMap) {
+    const auto transformToMap = [&logger](const itk::TransformBase & transform, auto & transformParameterMap) {
       transformParameterMap["ITKTransformFixedParameters"] =
         elx::Conversion::ToVectorOfStrings(transform.GetFixedParameters());
       transformParameterMap["ITKTransformParameters"] = elx::Conversion::ToVectorOfStrings(transform.GetParameters());
       SetParameterValueAndWarnOnOverride(
-        transformParameterMap, "ITKTransformType", transform.GetTransformTypeAsString());
+        transformParameterMap, "ITKTransformType", transform.GetTransformTypeAsString(), logger);
       SetParameterValueAndWarnOnOverride(
         transformParameterMap,
         "Transform",
-        elx::TransformIO::ConvertITKNameOfClassToElastixClassName(transform.GetNameOfClass()));
+        elx::TransformIO::ConvertITKNameOfClassToElastixClassName(transform.GetNameOfClass()),
+        logger);
     };
     const auto compositeTransform =
       dynamic_cast<const CompositeTransform<double, MovingImageDimension> *>(&*m_Transform);
@@ -241,9 +247,9 @@ TransformixFilter<TImage>::GenerateData()
     // External transforms should use "ResampleInterpolator" and the output image domain specification
     // (Size/Spacing/Origin/Index/Direction) of the last transform parameter map.
     auto transformParameterMap = std::move(transformParameterMapVector.back());
-    SetParameterValueAndWarnOnOverride(transformParameterMap, "Transform", "ExternalTransform");
+    SetParameterValueAndWarnOnOverride(transformParameterMap, "Transform", "ExternalTransform", logger);
     SetParameterValueAndWarnOnOverride(
-      transformParameterMap, "TransformAddress", elx::Conversion::ObjectPtrToString(m_ExternalTransform));
+      transformParameterMap, "TransformAddress", elx::Conversion::ObjectPtrToString(m_ExternalTransform), logger);
     transformParameterMapVector.clear();
     transformParameterMapVector.push_back(std::move(transformParameterMap));
   }
@@ -254,9 +260,12 @@ TransformixFilter<TImage>::GenerateData()
   // Set pixel types from input image, override user settings
   for (auto & transformParameterMap : transformParameterMapVector)
   {
-    SetParameterValueAndWarnOnOverride(transformParameterMap, "FixedImageDimension", movingImageDimensionString);
-    SetParameterValueAndWarnOnOverride(transformParameterMap, "MovingImageDimension", movingImageDimensionString);
-    SetParameterValueAndWarnOnOverride(transformParameterMap, "ResultImagePixelType", movingImagePixelTypeString);
+    SetParameterValueAndWarnOnOverride(
+      transformParameterMap, "FixedImageDimension", movingImageDimensionString, logger);
+    SetParameterValueAndWarnOnOverride(
+      transformParameterMap, "MovingImageDimension", movingImageDimensionString, logger);
+    SetParameterValueAndWarnOnOverride(
+      transformParameterMap, "ResultImagePixelType", movingImagePixelTypeString, logger);
   }
 
   // Run transformix

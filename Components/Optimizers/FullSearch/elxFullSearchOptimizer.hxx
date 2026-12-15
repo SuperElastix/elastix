@@ -159,8 +159,8 @@ FullSearch<TElastix>::BeforeEachResolution()
       this->m_OptimizationSurface->SetOutputFileName(makeString.str().c_str());
     }
 
-    log::info(std::ostringstream{} << "Total number of iterations needed in this resolution: "
-                                   << this->GetNumberOfIterations() << ".");
+    this->GetLogger().info(std::ostringstream{} << "Total number of iterations needed in this resolution: "
+                                                << this->GetNumberOfIterations() << ".");
   }
   else
   {
@@ -220,7 +220,7 @@ FullSearch<TElastix>::AfterEachResolution()
   }();
 
   /** Print the stopping condition */
-  log::info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
+  this->GetLogger().info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
 
   /** Write the optimization surface to disk */
   bool writeSurfaceEachResolution = false;
@@ -231,20 +231,21 @@ FullSearch<TElastix>::AfterEachResolution()
     try
     {
       this->m_OptimizationSurface->Write();
-      log::info(std::ostringstream{} << "\nThe scanned optimization surface is saved as: "
-                                     << this->m_OptimizationSurface->GetOutputFileName());
+      this->GetLogger().info(std::ostringstream{} << "\nThe scanned optimization surface is saved as: "
+                                                  << this->m_OptimizationSurface->GetOutputFileName());
     }
     catch (const itk::ExceptionObject & err)
     {
-      log::error(std::ostringstream{} << "ERROR: Saving " << this->m_OptimizationSurface->GetOutputFileName()
-                                      << " failed.\n"
-                                      << err);
+      this->GetLogger().error(std::ostringstream{} << "ERROR: Saving "
+                                                   << this->m_OptimizationSurface->GetOutputFileName() << " failed.\n"
+                                                   << err);
       // do not throw an error, since we would like to go on.
     }
   }
 
   /** Print the best metric value */
-  log::info(std::ostringstream{} << '\n' << "Best metric value in this resolution = " << this->GetBestValue());
+  this->GetLogger().info(std::ostringstream{} << '\n'
+                                              << "Best metric value in this resolution = " << this->GetBestValue());
 
   /** Print the best index and point */
   SearchSpaceIndexType bestIndex = this->GetBestIndexInSearchSpace();
@@ -266,7 +267,7 @@ FullSearch<TElastix>::AfterEachResolution()
     outputStringStream << bestPoint[dim] << " ";
   }
   outputStringStream << "]\n";
-  log::info(outputStringStream.str());
+  this->GetLogger().info(outputStringStream.str());
 
   /** Remove the columns from IterationInfo. */
   auto name_it = this->m_SearchSpaceDimensionNames.begin();
@@ -294,7 +295,7 @@ FullSearch<TElastix>::AfterRegistration()
 {
   /** Print the best metric value. */
   double bestValue = this->GetBestValue();
-  log::info(std::ostringstream{} << '\n' << "Final metric value  = " << bestValue);
+  this->GetLogger().info(std::ostringstream{} << '\n' << "Final metric value  = " << bestValue);
 
 } // end AfterRegistration()
 
@@ -313,9 +314,10 @@ FullSearch<TElastix>::CheckSearchSpaceRangeDefinition(const std::string & fullFi
    */
   if (entry_nr == 0 || (entry_nr % 5 != 0))
   {
-    log::error(std::ostringstream{} << "ERROR:\nNo (valid) range specified for the full search optimizer!\n"
-                                    << "Please define the field (" << fullFieldName
-                                    << " \"name\" parameter_nr min max stepsize) correctly in the parameter file");
+    this->GetLogger().error(std::ostringstream{}
+                            << "ERROR:\nNo (valid) range specified for the full search optimizer!\n"
+                            << "Please define the field (" << fullFieldName
+                            << " \"name\" parameter_nr min max stepsize) correctly in the parameter file");
     return false;
   }
 

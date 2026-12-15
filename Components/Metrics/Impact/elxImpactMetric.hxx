@@ -96,7 +96,7 @@ ImpactMetric<TElastix>::Initialize()
   }
 
   oss << "\nUseMixedPrecision: " << this->GetUseMixedPrecision();
-  log::info(oss.str());
+  this->GetLogger().info(oss.str());
 } // end Initialize()
 
 

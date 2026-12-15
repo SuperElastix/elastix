@@ -127,7 +127,8 @@ ConjugateGradient<TElastix>::LineSearch(const ParametersType searchDir,
     }
     else
     {
-      log::error(std::ostringstream{} << err << '\n' << "The error is ignored and convergence is assumed.");
+      this->GetLogger().error(std::ostringstream{} << err << '\n'
+                                                   << "The error is ignored and convergence is assumed.");
       step = 0.0;
       x = this->GetScaledCurrentPosition();
       f = this->GetCurrentValue();
@@ -417,7 +418,7 @@ ConjugateGradient<TElastix>::AfterEachResolution()
   } // end else
 
   /** Print the stopping condition */
-  log::info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
+  this->GetLogger().info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
 
 } // end AfterEachResolution
 
@@ -433,7 +434,7 @@ ConjugateGradient<TElastix>::AfterRegistration()
   /** Print the best metric value */
 
   double bestValue = this->GetCurrentValue();
-  log::info(std::ostringstream{} << '\n' << "Final metric value  = " << bestValue);
+  this->GetLogger().info(std::ostringstream{} << '\n' << "Final metric value  = " << bestValue);
 
 } // end AfterRegistration
 

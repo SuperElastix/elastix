@@ -39,8 +39,8 @@ CorrespondingPointsEuclideanDistanceMetric<TElastix>::Initialize()
   timer.Start();
   this->Superclass1::Initialize();
   timer.Stop();
-  log::info(std::ostringstream{} << "Initialization of CorrespondingPointsEuclideanDistance metric took: "
-                                 << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{} << "Initialization of CorrespondingPointsEuclideanDistance metric took: "
+                                              << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
 
 } // end Initialize()
 
@@ -74,26 +74,26 @@ CorrespondingPointsEuclideanDistanceMetric<TElastix>::BeforeAllBase()
   }
 
   /** Check Command line options and print them to the log file. */
-  log::info("Command line options from CorrespondingPointsEuclideanDistanceMetric:");
+  this->GetLogger().info("Command line options from CorrespondingPointsEuclideanDistanceMetric:");
 
   /** Check for appearance of "-fp". */
   if (const std::string commandLineArgument = configuration.GetCommandLineArgument("-fp"); commandLineArgument.empty())
   {
-    log::info("-fp       unspecified");
+    this->GetLogger().info("-fp       unspecified");
   }
   else
   {
-    log::info("-fp       " + commandLineArgument);
+    this->GetLogger().info("-fp       " + commandLineArgument);
   }
 
   /** Check for appearance of "-mp". */
   if (const std::string commandLineArgument = configuration.GetCommandLineArgument("-mp"); commandLineArgument.empty())
   {
-    log::info("-mp       unspecified");
+    this->GetLogger().info("-mp       unspecified");
   }
   else
   {
-    log::info("-mp       " + commandLineArgument);
+    this->GetLogger().info("-mp       " + commandLineArgument);
   }
 
   /** Return a value. */
@@ -188,20 +188,20 @@ CorrespondingPointsEuclideanDistanceMetric<TElastix>::ReadLandmarks(const std::s
   using IndexValueType = typename ImageType::IndexValueType;
   using PointType = typename ImageType::PointType;
 
-  log::info(std::ostringstream{} << "Loading landmarks for " << this->GetComponentLabel() << ":"
-                                 << this->elxGetClassName() << ".");
+  this->GetLogger().info(std::ostringstream{} << "Loading landmarks for " << this->GetComponentLabel() << ":"
+                                              << this->elxGetClassName() << ".");
 
   /** Read the landmarks. */
   auto reader = itk::TransformixInputPointFileReader<PointSetType>::New();
   reader->SetFileName(landmarkFileName);
-  log::info(std::ostringstream{} << "  Reading landmark file: " << landmarkFileName);
+  this->GetLogger().info(std::ostringstream{} << "  Reading landmark file: " << landmarkFileName);
   try
   {
     reader->Update();
   }
   catch (const itk::ExceptionObject & err)
   {
-    log::error(std::ostringstream{} << "  Error while opening " << landmarkFileName << '\n' << err);
+    this->GetLogger().error(std::ostringstream{} << "  Error while opening " << landmarkFileName << '\n' << err);
     itkExceptionMacro("unable to configure " << this->GetComponentLabel());
   }
 
@@ -209,13 +209,13 @@ CorrespondingPointsEuclideanDistanceMetric<TElastix>::ReadLandmarks(const std::s
   const unsigned int nrofpoints = reader->GetNumberOfPoints();
   if (reader->GetPointsAreIndices())
   {
-    log::info("  Landmarks are specified as image indices.");
+    this->GetLogger().info("  Landmarks are specified as image indices.");
   }
   else
   {
-    log::info("  Landmarks are specified in world coordinates.");
+    this->GetLogger().info("  Landmarks are specified in world coordinates.");
   }
-  log::info(std::ostringstream{} << "  Number of specified points: " << nrofpoints);
+  this->GetLogger().info(std::ostringstream{} << "  Number of specified points: " << nrofpoints);
 
   /** Get the pointset. */
   const itk::SmartPointer<PointSetType> pointSet = reader->GetOutput();

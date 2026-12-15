@@ -132,9 +132,9 @@ protected:
   };
   using SettingsVectorType = typename std::vector<SettingsType>;
 
-  /** Print the contents of the settings vector to log::info. */
-  static void
-  PrintSettingsVector(const SettingsVectorType & settings);
+  /** Print the contents of the settings vector to the logger, as information. */
+  void
+  PrintSettingsVector(const SettingsVectorType & settings) const;
 
 private:
   elxDeclarePureVirtualGetSelfMacro(ITKBaseType);

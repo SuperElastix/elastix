@@ -148,7 +148,7 @@ MultiResolutionRegistration<TElastix>::SetComponents()
     }
     else
     {
-      log::error("No ImageSampler has been specified.");
+      this->GetLogger().error("No ImageSampler has been specified.");
       itkExceptionMacro("The metric requires an ImageSampler, but it is not available!");
     }
   }
@@ -198,8 +198,8 @@ MultiResolutionRegistration<TElastix>::UpdateMasks(unsigned int level)
 
   /** Stop timer and print the elapsed time. */
   timer.Stop();
-  log::info(std::ostringstream{} << "Setting the fixed masks took: "
-                                 << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{} << "Setting the fixed masks took: "
+                                              << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
 
   /** Start timer, to time the whole moving mask configuration procedure. */
   timer.Reset();
@@ -216,8 +216,8 @@ MultiResolutionRegistration<TElastix>::UpdateMasks(unsigned int level)
 
   /** Stop timer and print the elapsed time. */
   timer.Stop();
-  log::info(std::ostringstream{} << "Setting the moving masks took: "
-                                 << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{} << "Setting the moving masks took: "
+                                              << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
 
 } // end UpdateMasks()
 

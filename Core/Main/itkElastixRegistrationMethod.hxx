@@ -177,11 +177,15 @@ ElastixRegistrationMethod<TFixedImage, TMovingImage>::GenerateData()
     argumentMap.insert(ArgumentMapEntryType("-threads", std::to_string(m_NumberOfThreads)));
   }
 
-  // Setup logging.
-  const elx::log::guard logGuard(logFileName,
-                                 m_EnableOutput && m_LogToFile,
-                                 m_EnableOutput && m_LogToConsole,
-                                 static_cast<elastix::log::level>(m_LogLevel));
+  // Setup logging. This registration has its own logger, which is shared with its elastix components.
+  const elx::log logger(logFileName,
+                        m_EnableOutput && m_LogToFile,
+                        m_EnableOutput && m_LogToConsole,
+                        static_cast<elastix::log::level>(m_LogLevel));
+
+  // Ensure that the log file is closed at the end of this function, even though some of the components (having a copy
+  // of the logger) are still alive then.
+  const elx::log::guard logGuard(logger);
 
   const auto getInitialTransformParameterMaps = [this]() -> ParameterMapVectorType {
     if (m_InitialTransformParameterObject)
@@ -277,7 +281,7 @@ ElastixRegistrationMethod<TFixedImage, TMovingImage>::GenerateData()
 
 #ifndef ELX_NO_FILESYSTEM_ACCESS
           // Write the external transform to file.
-          elx::TransformIO::Write(Deref(externalTransform), m_OutputDirectory + transformFileName);
+          elx::TransformIO::Write(Deref(externalTransform), m_OutputDirectory + transformFileName, logger);
 
           // Store the name of the written transform file.
           transformFound->second = { "File" };
@@ -340,14 +344,15 @@ ElastixRegistrationMethod<TFixedImage, TMovingImage>::GenerateData()
       };
 
     // Set image dimension from input images (overrides user settings)
-    SetParameterValueAndWarnOnOverride(parameterMap, "FixedImageDimension", fixedImageDimensionString);
-    SetParameterValueAndWarnOnOverride(parameterMap, "MovingImageDimension", movingImageDimensionString);
+    SetParameterValueAndWarnOnOverride(parameterMap, "FixedImageDimension", fixedImageDimensionString, logger);
+    SetParameterValueAndWarnOnOverride(parameterMap, "MovingImageDimension", movingImageDimensionString, logger);
 
-    SetParameterValueAndWarnOnOverride(parameterMap, "ResultImagePixelType", fixedImagePixelTypeString);
+    SetParameterValueAndWarnOnOverride(parameterMap, "ResultImagePixelType", fixedImagePixelTypeString, logger);
 
     // Create new instance of ElastixMain
     const auto elastixMain = elx::ElastixMain::New();
     m_ElastixMain = elastixMain;
+    elastixMain->SetLogger(logger);
 
     // Set elastix levels
     elastixMain->SetElastixLevel(i);

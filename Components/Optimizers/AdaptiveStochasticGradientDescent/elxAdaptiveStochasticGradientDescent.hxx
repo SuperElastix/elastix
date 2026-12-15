@@ -92,8 +92,8 @@ AdaptiveStochasticGradientDescent<TElastix>::BeforeEachResolution()
   this->SetMaximumNumberOfSamplingAttempts(maximumNumberOfSamplingAttempts);
   if (maximumNumberOfSamplingAttempts > 5)
   {
-    log::warn(
-      std::ostringstream{} << "\nWARNING: You have set MaximumNumberOfSamplingAttempts to "
+    this->GetLogger().warn(std::ostringstream{}
+                           << "\nWARNING: You have set MaximumNumberOfSamplingAttempts to "
                            << maximumNumberOfSamplingAttempts << ".\n"
                            << "  This functionality is known to cause problems (stack overflow) for large values.\n"
                            << "  If elastix stops or segfaults for no obvious reason, reduce this value.\n"
@@ -288,7 +288,7 @@ AdaptiveStochasticGradientDescent<TElastix>::AfterEachResolution()
   }();
 
   /** Print the stopping condition. */
-  log::info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
+  this->GetLogger().info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
 
   /** Store the used parameters, for later printing to screen. */
   SettingsType settings;
@@ -303,7 +303,8 @@ AdaptiveStochasticGradientDescent<TElastix>::AfterEachResolution()
   /** Print settings that were used in this resolution. */
   SettingsVectorType tempSettingsVector;
   tempSettingsVector.push_back(settings);
-  log::info(std::ostringstream{} << "Settings of " << this->elxGetClassName() << " in resolution " << level << ":");
+  this->GetLogger().info(std::ostringstream{} << "Settings of " << this->elxGetClassName() << " in resolution " << level
+                                              << ":");
   Superclass2::PrintSettingsVector(tempSettingsVector);
 
 } // end AfterEachResolution()
@@ -319,10 +320,10 @@ AdaptiveStochasticGradientDescent<TElastix>::AfterRegistration()
 {
   /** Print the best metric value. */
   double bestValue = this->GetValue();
-  log::info(std::ostringstream{} << '\n'
-                                 << "Final metric value  = " << bestValue << '\n'
+  this->GetLogger().info(std::ostringstream{} << '\n'
+                                              << "Final metric value  = " << bestValue << '\n'
 
-                                 << "Settings of " << this->elxGetClassName() << " for all resolutions:");
+                                              << "Settings of " << this->elxGetClassName() << " for all resolutions:");
   Superclass2::PrintSettingsVector(this->m_SettingsVector);
 
 } // end AfterRegistration()
@@ -417,8 +418,8 @@ AdaptiveStochasticGradientDescent<TElastix>::AutomaticParameterEstimation()
   /** Total time. */
   itk::TimeProbe timer1;
   timer1.Start();
-  log::info(std::ostringstream{} << "Starting automatic parameter estimation for " << this->elxGetClassName()
-                                 << " ...");
+  this->GetLogger().info(std::ostringstream{} << "Starting automatic parameter estimation for "
+                                              << this->elxGetClassName() << " ...");
 
   const Configuration & configuration = itk::Deref(Superclass2::GetConfiguration());
 
@@ -448,8 +449,8 @@ AdaptiveStochasticGradientDescent<TElastix>::AutomaticParameterEstimation()
 
   /** Print the elapsed time. */
   timer1.Stop();
-  log::info(std::ostringstream{} << "Automatic parameter estimation took "
-                                 << Conversion::SecondsToDHMS(timer1.GetMean(), 2));
+  this->GetLogger().info(std::ostringstream{} << "Automatic parameter estimation took "
+                                              << Conversion::SecondsToDHMS(timer1.GetMean(), 2));
 
 } // end AutomaticParameterEstimation()
 
@@ -501,12 +502,12 @@ AdaptiveStochasticGradientDescent<TElastix>::AutomaticParameterEstimationOrigina
   }
 
   /** Compute the Jacobian terms. */
-  log::info("  Computing JacobianTerms ...");
+  this->GetLogger().info("  Computing JacobianTerms ...");
   timer2.Start();
   const auto [TrC, TrCC, maxJJ, maxJCJ] = computeJacobianTerms->Compute();
   timer2.Stop();
-  log::info(std::ostringstream{} << "  Computing the Jacobian terms took "
-                                 << Conversion::SecondsToDHMS(timer2.GetMean(), 6));
+  this->GetLogger().info(std::ostringstream{} << "  Computing the Jacobian terms took "
+                                              << Conversion::SecondsToDHMS(timer2.GetMean(), 6));
 
   /** Determine number of gradient measurements such that
    * E + 2\sqrt(Var) < K E
@@ -531,8 +532,8 @@ AdaptiveStochasticGradientDescent<TElastix>::AutomaticParameterEstimationOrigina
     }
     this->m_NumberOfGradientMeasurements =
       std::max(static_cast<SizeValueType>(2), this->m_NumberOfGradientMeasurements);
-    log::info(std::ostringstream{} << "  NumberOfGradientMeasurements to estimate sigma_i: "
-                                   << this->m_NumberOfGradientMeasurements);
+    this->GetLogger().info(std::ostringstream{} << "  NumberOfGradientMeasurements to estimate sigma_i: "
+                                                << this->m_NumberOfGradientMeasurements);
   }
 
   /** Measure square magnitude of exact gradient and approximation error. */
@@ -545,7 +546,8 @@ AdaptiveStochasticGradientDescent<TElastix>::AutomaticParameterEstimationOrigina
   }
   this->SampleGradients(this->GetScaledCurrentPosition(), sigma4, gg, ee);
   timer3.Stop();
-  log::info(std::ostringstream{} << "  Sampling the gradients took " << Conversion::SecondsToDHMS(timer3.GetMean(), 6));
+  this->GetLogger().info(std::ostringstream{} << "  Sampling the gradients took "
+                                              << Conversion::SecondsToDHMS(timer3.GetMean(), 6));
 
   /** Determine parameter settings. */
   double sigma1 = 0.0;
@@ -646,13 +648,13 @@ AdaptiveStochasticGradientDescent<TElastix>::AutomaticParameterEstimationUsingDi
     maximumDisplacementEstimationMethod, "MaximumDisplacementEstimationMethod", this->GetComponentLabel(), 0, 0);
 
   /** Compute the Jacobian terms. */
-  log::info("  Computing displacement distribution ...");
+  this->GetLogger().info("  Computing displacement distribution ...");
   timer4.Start();
   computeDisplacementDistribution->Compute(
     this->GetScaledCurrentPosition(), jacg, maxJJ, maximumDisplacementEstimationMethod);
   timer4.Stop();
-  log::info(std::ostringstream{} << "  Computing the displacement distribution took "
-                                 << Conversion::SecondsToDHMS(timer4.GetMean(), 6));
+  this->GetLogger().info(std::ostringstream{} << "  Computing the displacement distribution took "
+                                              << Conversion::SecondsToDHMS(timer4.GetMean(), 6));
 
   /** Initial of the variables. */
   double       a = 0.0;
@@ -674,8 +676,8 @@ AdaptiveStochasticGradientDescent<TElastix>::AutomaticParameterEstimationUsingDi
     {
       this->m_NumberOfGradientMeasurements =
         std::max(static_cast<SizeValueType>(2), this->m_NumberOfGradientMeasurements);
-      log::info(std::ostringstream{} << "  NumberOfGradientMeasurements to estimate sigma_i: "
-                                     << this->m_NumberOfGradientMeasurements);
+      this->GetLogger().info(std::ostringstream{} << "  NumberOfGradientMeasurements to estimate sigma_i: "
+                                                  << this->m_NumberOfGradientMeasurements);
     }
     timer5.Start();
     if (maxJJ > 1e-14)
@@ -687,8 +689,8 @@ AdaptiveStochasticGradientDescent<TElastix>::AutomaticParameterEstimationUsingDi
     const double noisefactor = gg / (gg + ee + 1e-14);
     a = delta * std::pow(A + 1.0, alpha) / (jacg + 1e-14) * noisefactor;
     timer5.Stop();
-    log::info(std::ostringstream{} << "  Computing the noise compensation took "
-                                   << Conversion::SecondsToDHMS(timer5.GetMean(), 6));
+    this->GetLogger().info(std::ostringstream{} << "  Computing the noise compensation took "
+                                                << Conversion::SecondsToDHMS(timer5.GetMean(), 6));
   }
   else
   {
@@ -759,7 +761,7 @@ AdaptiveStochasticGradientDescent<TElastix>::SampleGradients(const ParametersTyp
           {
             if (this->GetUseAdaptiveStepSizes())
             {
-              log::warn(
+              this->GetLogger().warn(
                 "WARNING: UseAdaptiveStepSizes is turned off, because UseRandomSampleRegion is set to \"true\".");
               this->SetUseAdaptiveStepSizes(false);
             }
@@ -802,7 +804,7 @@ AdaptiveStochasticGradientDescent<TElastix>::SampleGradients(const ParametersTyp
   const auto progressObserver = showProgressPercentage
                                   ? ProgressCommand::CreateAndSetUpdateFrequency(this->m_NumberOfGradientMeasurements)
                                   : nullptr;
-  log::info("  Sampling gradients ...");
+  this->GetLogger().info("  Sampling gradients ...");
 
   /** Initialize some variables for storing gradients and their magnitudes. */
   const unsigned int numberOfParameters =

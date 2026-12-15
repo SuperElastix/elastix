@@ -60,9 +60,9 @@ public:
   itkSetObjectMacro(ComponentDatabase, ComponentDatabase);
   itkGetModifiableObjectMacro(ComponentDatabase, ComponentDatabase);
 
-  /** Function to load components. */
+  /** Function to load components. Reports its progress and its errors to the specified logger. */
   int
-  LoadComponents();
+  LoadComponents(const log & logger);
 
 protected:
   /** Standard constructor and destructor. */

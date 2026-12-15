@@ -28,7 +28,9 @@ namespace elastix
 {
 /** Reports the exception that is terminating the process to the user. */
 void
-ReportTerminatingException(const char * const executableName, const std::exception & stdException) noexcept;
+ReportTerminatingException(const char * const     executableName,
+                           const std::exception & stdException,
+                           const log &            logger) noexcept;
 
 /** Prints extended version information to standard output. */
 std::string

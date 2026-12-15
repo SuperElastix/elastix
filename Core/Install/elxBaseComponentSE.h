@@ -119,6 +119,15 @@ public:
   void
   SetConfiguration(const Configuration * _arg);
 
+  /** Returns the logger of its elastix object. Returns a logger that does not produce any output when the elastix
+   * object is not set. */
+  log
+  GetLogger() const
+  {
+    const ElastixType * const elastix = m_Elastix.GetPointer();
+    return elastix ? elastix->GetLogger() : log{};
+  }
+
   /** Get a pointer to the Registration component.
    * This is a convenience function, since the registration
    * component is needed often by other components.

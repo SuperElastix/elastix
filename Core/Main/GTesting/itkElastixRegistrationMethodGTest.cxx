@@ -47,10 +47,13 @@
 
 #include <algorithm> // For transform
 #include <cmath>     // For M_PI
+#include <fstream>
+#include <future>
 #include <map>
 #include <random>
 #include <string>
 #include <utility> // For pair
+#include <vector>
 
 
 // Type aliases:
@@ -3187,4 +3190,88 @@ GTEST_TEST(itkElastixRegistrationMethod, ThrowsExceptionObjectOnUniformFixedOrMo
   elastixRegistrationMethod->SetMovingImage(nonUniformMovingImage);
   elastixRegistrationMethod->SetParameterObject(parameterObject);
   EXPECT_NO_THROW(elastixRegistrationMethod->Update());
+}
+
+
+// Tests that registrations that run in parallel, on different threads, each write their own complete log file.
+GTEST_TEST(itkElastixRegistrationMethod, UpdateInParallelWithLogToFile)
+{
+  const std::string rootOutputDirectoryPath = GetCurrentBinaryDirectoryPath() + '/' + GetNameOfTest(*this);
+  itk::FileTools::CreateDirectory(rootOutputDirectoryPath);
+
+  static constexpr auto ImageDimension = 2U;
+  using PixelType = float;
+  using ImageType = itk::Image<PixelType, ImageDimension>;
+  using SizeType = itk::Size<ImageDimension>;
+  using IndexType = itk::Index<ImageDimension>;
+
+  const auto regionSize = SizeType::Filled(2);
+  const auto imageSize = SizeType::Filled(8);
+
+  const auto fixedImage = CreateImage<PixelType>(imageSize);
+  FillImageRegion(*fixedImage, IndexType::Filled(3), regionSize);
+  const auto movingImage = CreateImage<PixelType>(imageSize);
+  FillImageRegion(*movingImage, IndexType::Filled(4), regionSize);
+
+  const auto parameterObject = CreateParameterObject({ // Parameters in alphabetic order:
+                                                       { "ImageSampler", "Full" },
+                                                       { "MaximumNumberOfIterations", "32" },
+                                                       { "Metric", "AdvancedNormalizedCorrelation" },
+                                                       { "Optimizer", "AdaptiveStochasticGradientDescent" },
+                                                       { "Transform", "TranslationTransform" } });
+
+  // Does a registration, and returns the lines of its log file.
+  const auto registerAndReadLogFile =
+    [fixedImage, movingImage, parameterObject, &rootOutputDirectoryPath](const std::string & outputSubdirectoryName) {
+      const std::string outputDirectoryPath = rootOutputDirectoryPath + '/' + outputSubdirectoryName;
+      itk::FileTools::CreateDirectory(outputDirectoryPath);
+
+      elx::DefaultConstruct<ElastixRegistrationMethodType<ImageType>> registration{};
+      registration.SetFixedImage(fixedImage);
+      registration.SetMovingImage(movingImage);
+      registration.SetParameterObject(parameterObject);
+      registration.SetOutputDirectory(outputDirectoryPath);
+      registration.LogToFileOn();
+      registration.Update();
+
+      std::vector<std::string> lines;
+      std::ifstream            inputFileStream(outputDirectoryPath + "/elastix.log");
+
+      for (std::string line; std::getline(inputFileStream, line);)
+      {
+        lines.push_back(line);
+      }
+      return lines;
+    };
+
+  // Checks that the log file has a line that mentions the output directory of its own registration.
+  const auto hasLineWithOutputSubdirectoryName = [](const std::vector<std::string> & lines,
+                                                    const std::string &              outputSubdirectoryName) {
+    return std::any_of(lines.cbegin(), lines.cend(), [&outputSubdirectoryName](const std::string & line) {
+      return line.find('/' + outputSubdirectoryName + '/') != std::string::npos;
+    });
+  };
+
+  // The very first registration of a process has a few extra lines in its log file, on the installation of the
+  // components. So do one registration in advance.
+  registerAndReadLogFile("First");
+
+  const auto numberOfLinesOfLogFile = registerAndReadLogFile("Serial").size();
+  ASSERT_GT(numberOfLinesOfLogFile, 0);
+
+  static constexpr auto numberOfParallelRegistrations = 8;
+
+  std::vector<std::future<std::vector<std::string>>> futures;
+
+  for (int i{}; i < numberOfParallelRegistrations; ++i)
+  {
+    futures.push_back(std::async(std::launch::async, registerAndReadLogFile, "Parallel" + std::to_string(i)));
+  }
+
+  for (int i{}; i < numberOfParallelRegistrations; ++i)
+  {
+    const auto lines = futures[i].get();
+    EXPECT_EQ(lines.size(), numberOfLinesOfLogFile);
+    EXPECT_TRUE(hasLineWithOutputSubdirectoryName(lines, "Parallel" + std::to_string(i)));
+  }
 }

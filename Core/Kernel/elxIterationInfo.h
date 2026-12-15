@@ -19,6 +19,8 @@
 #ifndef elxIterationInfo_hxx
 #define elxIterationInfo_hxx
 
+#include "elxlog.h"
+
 #include <fstream>
 #include <map>
 #include <sstream>
@@ -39,11 +41,13 @@ public:
   void
   RemoveTargetCell(const char * const cellName);
 
+  /** Writes the headers to the specified logger, and to the output file (if any). */
   void
-  WriteHeaders() const;
+  WriteHeaders(const log & logger) const;
 
+  /** Writes the buffered data to the specified logger, and to the output file (if any). */
   void
-  WriteBufferedData();
+  WriteBufferedData(const log & logger);
 
   void
   RemoveOutputFile();

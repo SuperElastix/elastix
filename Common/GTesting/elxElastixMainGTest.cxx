@@ -28,7 +28,7 @@ GTEST_TEST(ElastixMain, GetComponentDatabaseAndCreatorInParallel)
   // TODO Make iterations like this run in parallel, for the sake of the test.
   for (auto i = 0; i <= 9; ++i)
   {
-    const auto creator = elx::ElastixMain::GetComponentDatabase().GetCreator("Elastix", 1);
+    const auto creator = elx::ElastixMain::GetComponentDatabase(elx::log{}).GetCreator("Elastix", 1, elx::log{});
     EXPECT_NE(creator, nullptr);
     EXPECT_NE(creator, elx::ComponentDatabase::PtrToCreator{});
 

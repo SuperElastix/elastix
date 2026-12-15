@@ -42,15 +42,16 @@ SumOfPairwiseCorrelationCoefficientsMetric<TElastix>::Initialize()
 
   if (configuration.HasParameter("SubtractMean"))
   {
-    log::warn(std::string("WARNING: From elastix version 5.2, the ") + elxGetClassNameStatic() +
-              " parameter `SubtractMean` (default \"false\") is "
-              "replaced with `UseZeroAverageDisplacementConstraint` "
-              "(default \"true\").");
+    this->GetLogger().warn(std::string("WARNING: From elastix version 5.2, the ") + elxGetClassNameStatic() +
+                           " parameter `SubtractMean` (default \"false\") is "
+                           "replaced with `UseZeroAverageDisplacementConstraint` "
+                           "(default \"true\").");
   }
 
   timer.Stop();
-  log::info(std::ostringstream{} << "Initialization of SumOfPairwiseCorrelationCoefficientsMetric metric took: "
-                                 << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{}
+                         << "Initialization of SumOfPairwiseCorrelationCoefficientsMetric metric took: "
+                         << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
 
 } // end Initialize()
 
@@ -128,10 +129,11 @@ SumOfPairwiseCorrelationCoefficientsMetric<TElastix>::BeforeEachResolution()
   {
     this->SetUseMovingImageDerivativeScales(true);
     this->SetMovingImageDerivativeScales(movingImageDerivativeScales);
-    log::info(std::ostringstream{} << "Multiplying moving image derivatives by: " << movingImageDerivativeScales);
+    this->GetLogger().info(std::ostringstream{} << "Multiplying moving image derivatives by: "
+                                                << movingImageDerivativeScales);
   }
 
-  log::info("end BeforeEachResolution");
+  this->GetLogger().info("end BeforeEachResolution");
 
 } // end BeforeEachResolution()
 

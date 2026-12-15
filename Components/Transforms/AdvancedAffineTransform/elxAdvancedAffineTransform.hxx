@@ -62,7 +62,8 @@ AdvancedAffineTransformElastix<TElastix>::BeforeRegistration()
 
   /** Print the elapsed time. */
   timer1.Stop();
-  log::info(std::ostringstream{} << "InitializeTransform took " << Conversion::SecondsToDHMS(timer1.GetMean(), 2));
+  this->GetLogger().info(std::ostringstream{} << "InitializeTransform took "
+                                              << Conversion::SecondsToDHMS(timer1.GetMean(), 2));
 
   /** Task 2 - Set the scales. */
   this->SetScales();
@@ -109,7 +110,7 @@ AdvancedAffineTransformElastix<TElastix>::ReadFromFile()
   {
     if (itkFixedParameterValues == nullptr)
     {
-      log::error("ERROR: No center of rotation is specified in the transform parameter file");
+      this->GetLogger().error("ERROR: No center of rotation is specified in the transform parameter file");
       itkExceptionMacro("Transform parameter file is corrupt.");
     }
   }
@@ -188,13 +189,13 @@ AdvancedAffineTransformElastix<TElastix>::InitializeTransform()
   /** Give a warning if necessary. */
   if (!CORIndexInImage && centerGivenAsIndex)
   {
-    log::warn("WARNING: Center of Rotation (index) is not within image boundaries!");
+    this->GetLogger().warn("WARNING: Center of Rotation (index) is not within image boundaries!");
   }
 
   /** Give a warning if necessary. */
   if (!CORPointInImage && centerGivenAsPoint && !centerGivenAsIndex)
   {
-    log::warn("WARNING: Center of Rotation (point) is not within image boundaries!");
+    this->GetLogger().warn("WARNING: Center of Rotation (point) is not within image boundaries!");
   }
 
   /** Check if user wants automatic transform initialization; false by default.
@@ -308,7 +309,7 @@ AdvancedAffineTransformElastix<TElastix>::InitializeTransform()
 
   /** Give feedback. */
   // \todo: should perhaps also print fixed parameters
-  log::info(std::ostringstream{} << "Transform parameters are initialized as: " << this->GetParameters());
+  this->GetLogger().info(std::ostringstream{} << "Transform parameters are initialized as: " << this->GetParameters());
 
 } // end InitializeTransform()
 
@@ -333,7 +334,7 @@ AdvancedAffineTransformElastix<TElastix>::SetScales()
 
   if (automaticScalesEstimation)
   {
-    log::info("Scales are estimated automatically.");
+    this->GetLogger().info("Scales are estimated automatically.");
     this->AutomaticScalesEstimation(newscales);
   }
   else
@@ -413,7 +414,7 @@ AdvancedAffineTransformElastix<TElastix>::SetScales()
 
   } // end else: no automaticScalesEstimation
 
-  log::info(std::ostringstream{} << "Scales for transform parameters are: " << newscales);
+  this->GetLogger().info(std::ostringstream{} << "Scales for transform parameters are: " << newscales);
 
   /** And set the scales into the optimizer. */
   this->m_Registration->GetAsITKBaseType()->GetModifiableOptimizer()->SetScales(newscales);

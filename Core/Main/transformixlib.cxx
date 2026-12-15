@@ -164,9 +164,9 @@ TRANSFORMIX::TransformImage(ImagePointer                          inputImage,
   }
 
   /** Setup the log system. */
-  const elx::log::guard logGuard{};
+  elx::log logger;
 
-  if (!elx::log::setup(logFileName, performLogging, performCout))
+  if (!logger.setup(logFileName, performLogging, performCout))
   {
     if (performCout)
     {
@@ -174,12 +174,16 @@ TRANSFORMIX::TransformImage(ImagePointer                          inputImage,
     }
     return 1;
   }
-  elx::log::info("");
+  // Ensure that the log file is closed at the end of this function, even if a component would still have a copy of the
+  // logger.
+  const elx::log::guard logGuard(logger);
+
+  logger.info("");
 
   /** Declare a timer, start it and print the start time. */
   itk::TimeProbe totaltimer;
   totaltimer.Start();
-  elx::log::info(std::ostringstream{} << "transformix is started at " << GetCurrentDateAndTime() << ".\n");
+  logger.info(std::ostringstream{} << "transformix is started at " << GetCurrentDateAndTime() << ".\n");
 
   /**
    * ********************* START TRANSFORMATION *******************
@@ -187,6 +191,7 @@ TRANSFORMIX::TransformImage(ImagePointer                          inputImage,
 
   /** Set transformix. */
   transformix = TransformixMainType::New();
+  transformix->SetLogger(logger);
 
   /** Set stuff from input or needed for output */
   movingImageContainer = DataObjectContainerType::New();
@@ -200,7 +205,7 @@ TRANSFORMIX::TransformImage(ImagePointer                          inputImage,
   /** Check if transformix run without errors. */
   if (returndummy != 0)
   {
-    elx::log::error("Errors occurred");
+    logger.error("Errors occurred");
     return returndummy;
   }
 
@@ -209,8 +214,8 @@ TRANSFORMIX::TransformImage(ImagePointer                          inputImage,
 
   /** Stop timer and print it. */
   totaltimer.Stop();
-  elx::log::info(std::ostringstream{} << "\nTransformix has finished at " << GetCurrentDateAndTime() << ".\n"
-                                      << "Elapsed time: " << ConvertSecondsToDHMS(totaltimer.GetMean(), 1) << ".\n");
+  logger.info(std::ostringstream{} << "\nTransformix has finished at " << GetCurrentDateAndTime() << ".\n"
+                                   << "Elapsed time: " << ConvertSecondsToDHMS(totaltimer.GetMean(), 1) << ".\n");
 
   this->m_ResultImage = resultImageContainer->ElementAt(0);
 

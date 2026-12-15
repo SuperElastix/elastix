@@ -148,7 +148,7 @@ WeightedCombinationTransformElastix<TElastix>::SetScales()
 
   if (automaticScalesEstimation)
   {
-    log::info("Scales are estimated automatically.");
+    this->GetLogger().info("Scales are estimated automatically.");
     this->AutomaticScalesEstimation(newscales);
   }
   else
@@ -176,7 +176,7 @@ WeightedCombinationTransformElastix<TElastix>::SetScales()
 
   } // end else: no automaticScalesEstimation
 
-  log::info(std::ostringstream{} << "Scales for transform parameters are: " << newscales);
+  this->GetLogger().info(std::ostringstream{} << "Scales for transform parameters are: " << newscales);
 
   /** And set the scales into the optimizer. */
   this->m_Registration->GetAsITKBaseType()->GetModifiableOptimizer()->SetScales(newscales);
@@ -221,6 +221,7 @@ WeightedCombinationTransformElastix<TElastix>::LoadSubTransforms()
     /** Create a new configuration, which will be initialized with
      * the subtransformFileName. */
     const auto configurationSubTransform = Configuration::New();
+    configurationSubTransform->SetLogger(this->GetLogger());
 
     /** Create argmapInitialTransform. */
     Configuration::CommandLineArgumentMapType argmapSubTransform{ { "-tp", subTransformFileName } };
@@ -237,7 +238,8 @@ WeightedCombinationTransformElastix<TElastix>::LoadSubTransforms()
 
     /** Create a SubTransform. */
     if (const ComponentDatabase::PtrToCreator creator =
-          ElastixMain::GetComponentDatabase().GetCreator(subTransformName, this->m_Elastix->GetDBIndex()))
+          ElastixMain::GetComponentDatabase(this->GetLogger())
+            .GetCreator(subTransformName, this->m_Elastix->GetDBIndex(), this->GetLogger()))
     {
       if (const itk::Object::Pointer subTransform = creator())
       {
@@ -258,7 +260,8 @@ WeightedCombinationTransformElastix<TElastix>::LoadSubTransforms()
     /** Check if no errors occurred: */
     if (subTransforms[i].IsNull())
     {
-      log::error(std::ostringstream{} << "ERROR: Error while trying to load the SubTransform " << subTransformFileName);
+      this->GetLogger().error(std::ostringstream{} << "ERROR: Error while trying to load the SubTransform "
+                                                   << subTransformFileName);
       itkExceptionMacro("Loading SubTransforms failed!");
     }
 

@@ -118,7 +118,7 @@ AffineLogStackTransform<TElastix>::ReadFromFile()
 
     if (!pointRead)
     {
-      log::error("ERROR: No center of rotation is specified in the transform parameter file");
+      this->GetLogger().error("ERROR: No center of rotation is specified in the transform parameter file");
       itkExceptionMacro("Transform parameter file is corrupt.");
     }
 
@@ -281,15 +281,16 @@ AffineLogStackTransform<TElastix>::SetScales()
 
   if (automaticScalesEstimationStackTransform)
   {
-    log::warn("WARNING: AutomaticScalesEstimationStackTransform is deprecated, use AutomaticScalesEstimation instead.");
+    this->GetLogger().warn(
+      "WARNING: AutomaticScalesEstimationStackTransform is deprecated, use AutomaticScalesEstimation instead.");
     automaticScalesEstimation = automaticScalesEstimationStackTransform;
   }
 
   if (automaticScalesEstimation)
   {
-    log::info("Scales are estimated automatically.");
+    this->GetLogger().info("Scales are estimated automatically.");
     this->AutomaticScalesEstimationStackTransform(m_StackTransform->GetNumberOfSubTransforms(), newscales);
-    log::info("finished setting scales");
+    this->GetLogger().info("finished setting scales");
   }
   else
   {
@@ -389,7 +390,7 @@ AffineLogStackTransform<TElastix>::SetScales()
 
   } // end else: no automaticScalesEstimation
 
-  log::info(std::ostringstream{} << "Scales for transform parameters are: " << newscales);
+  this->GetLogger().info(std::ostringstream{} << "Scales for transform parameters are: " << newscales);
 
   /** And set the scales into the optimizer. */
   this->m_Registration->GetAsITKBaseType()->GetModifiableOptimizer()->SetScales(newscales);

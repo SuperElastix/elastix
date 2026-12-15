@@ -163,7 +163,7 @@ FiniteDifferenceGradientDescent<TElastix>::AfterEachResolution()
   }();
   /** Print the stopping condition */
 
-  log::info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
+  this->GetLogger().info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
 
 } // end AfterEachResolution
 
@@ -181,14 +181,15 @@ FiniteDifferenceGradientDescent<TElastix>::AfterRegistration()
   if (this->m_ShowMetricValues)
   {
     bestValue = this->GetValue();
-    log::info(std::ostringstream{} << '\n' << "Final metric value  = " << bestValue);
+    this->GetLogger().info(std::ostringstream{} << '\n' << "Final metric value  = " << bestValue);
   }
   else
   {
-    log::info(std::ostringstream{}
-              << '\n'
-              << "Run Elastix again with the option \"ShowMetricValues\" set to \"true\", to see information about the "
-                 "metric values. ");
+    this->GetLogger().info(
+      std::ostringstream{}
+      << '\n'
+      << "Run Elastix again with the option \"ShowMetricValues\" set to \"true\", to see information about the "
+         "metric values. ");
   }
 
 } // end AfterRegistration

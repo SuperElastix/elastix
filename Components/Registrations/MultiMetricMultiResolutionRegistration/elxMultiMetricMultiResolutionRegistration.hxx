@@ -326,7 +326,8 @@ MultiMetricMultiResolutionRegistration<TElastix>::SetComponents()
          */
         if (this->GetElastix()->GetElxFixedImagePyramidBase(i))
         {
-          log::error(std::ostringstream{} << "ERROR: An ImageSamper for metric " << i << " must be provided!");
+          this->GetLogger().error(std::ostringstream{} << "ERROR: An ImageSamper for metric " << i
+                                                       << " must be provided!");
           itkExceptionMacro("Not enough ImageSamplers provided!\nProvide an ImageSampler for metric "
                             << i << ", like:\n  (ImageSampler \"Random\" ... \"Random\")");
         }
@@ -339,7 +340,7 @@ MultiMetricMultiResolutionRegistration<TElastix>::SetComponents()
         }
         else
         {
-          log::error("ERROR: No ImageSampler has been specified.");
+          this->GetLogger().error("ERROR: No ImageSampler has been specified.");
           itkExceptionMacro("One of the metrics requires an ImageSampler, but it is not available!");
         }
       }
@@ -434,8 +435,8 @@ MultiMetricMultiResolutionRegistration<TElastix>::UpdateFixedMasks(unsigned int 
 
   /** Stop timer and print the elapsed time. */
   timer.Stop();
-  log::info(std::ostringstream{} << "Setting the fixed masks took: "
-                                 << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{} << "Setting the fixed masks took: "
+                                              << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
 
 } // end UpdateFixedMasks()
 
@@ -524,8 +525,8 @@ MultiMetricMultiResolutionRegistration<TElastix>::UpdateMovingMasks(unsigned int
 
   /** Stop timer and print the elapsed time. */
   timer.Stop();
-  log::info(std::ostringstream{} << "Setting the moving masks took: "
-                                 << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{} << "Setting the moving masks took: "
+                                              << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
 
 } // end UpdateMovingMasks()
 

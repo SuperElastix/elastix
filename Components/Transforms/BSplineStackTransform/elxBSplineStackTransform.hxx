@@ -317,7 +317,7 @@ BSplineStackTransform<TElastix>::PreComputeGridInformation()
   }
   else
   {
-    log::error(
+    this->GetLogger().error(
       std::ostringstream{}
       << "ERROR: Invalid GridSpacingSchedule! The number of entries behind the GridSpacingSchedule option should equal "
          "the numberOfResolutions, or the numberOfResolutions * ( ImageDimension - 1 ).");
@@ -559,9 +559,9 @@ BSplineStackTransform<TElastix>::SetOptimizerScales(const unsigned int edgeWidth
     insetgridsize[i] = static_cast<unsigned int>(std::max(0, static_cast<int>(gridsize[i] - 2 * edgeWidth)));
     if (insetgridsize[i] == 0)
     {
-      log::error(std::ostringstream{} << "ERROR: you specified a PassiveEdgeWidth of " << edgeWidth
-                                      << ", while the total grid size in dimension " << i << " is only " << gridsize[i]
-                                      << ".");
+      this->GetLogger().error(std::ostringstream{} << "ERROR: you specified a PassiveEdgeWidth of " << edgeWidth
+                                                   << ", while the total grid size in dimension " << i << " is only "
+                                                   << gridsize[i] << ".");
       itkExceptionMacro("the PassiveEdgeWidth is too large!");
     }
     insetgridindex[i] = gridindex[i] + edgeWidth;

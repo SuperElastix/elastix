@@ -51,8 +51,8 @@ PolydataDummyPenalty<TElastix>::Initialize()
   timer.Start();
   this->Superclass1::Initialize();
   timer.Stop();
-  log::info(std::ostringstream{} << "Initialization of PolydataDummyPenalty metric took: "
-                                 << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{} << "Initialization of PolydataDummyPenalty metric took: "
+                                              << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
 
 } // end Initialize()
 
@@ -87,8 +87,8 @@ PolydataDummyPenalty<TElastix>::BeforeAllBase()
   std::string metricNumber = componentLabel.substr(6, 2); // strip "Metric" keep number
 
   /** Check Command line options and print them to the log file. */
-  log::info(std::ostringstream{} << "Command line options from " << this->elxGetClassName() << ": (" << componentLabel
-                                 << "):");
+  this->GetLogger().info(std::ostringstream{} << "Command line options from " << this->elxGetClassName() << ": ("
+                                              << componentLabel << "):");
   this->m_NumberOfMeshes = 0;
 
   for (char ch = 'A'; ch <= 'Z'; ++ch)
@@ -104,7 +104,7 @@ PolydataDummyPenalty<TElastix>::BeforeAllBase()
     }
     else
     {
-      log::info(fmeshArgument.str() + "\t" + commandLineArgument);
+      this->GetLogger().info(fmeshArgument.str() + "\t" + commandLineArgument);
       this->m_NumberOfMeshes++;
     }
   }
@@ -125,8 +125,8 @@ PolydataDummyPenalty<TElastix>::BeforeRegistration()
   std::string componentLabel(this->GetComponentLabel());
   std::string metricNumber = componentLabel.substr(6, 2); // strip "Metric" keep number
 
-  log::info(std::ostringstream{} << "Loading meshes for " << this->GetComponentLabel() << ":" << this->elxGetClassName()
-                                 << ".");
+  this->GetLogger().info(std::ostringstream{} << "Loading meshes for " << this->GetComponentLabel() << ":"
+                                              << this->elxGetClassName() << ".");
 
   FixedMeshContainerPointer meshPointerContainer = FixedMeshContainerType::New();
   meshPointerContainer->Reserve(this->m_NumberOfMeshes);
@@ -209,7 +209,7 @@ PolydataDummyPenalty<TElastix>::AfterEachIteration()
       }
       catch (const itk::ExceptionObject & excp)
       {
-        log::error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
+        this->GetLogger().error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
       }
     } // end for
   } // end if
@@ -258,7 +258,7 @@ PolydataDummyPenalty<TElastix>::AfterEachResolution()
       }
       catch (const itk::ExceptionObject & excp)
       {
-        log::error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
+        this->GetLogger().error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
       }
     } // end for
   } // end if
@@ -276,7 +276,7 @@ PolydataDummyPenalty<TElastix>::ReadMesh(const std::string & meshFileName, typen
 {
 #ifdef ELX_NO_FILESYSTEM_ACCESS
   const std::string message = "File IO not supported in WebAssembly builds.";
-  log::error(message);
+  this->GetLogger().error(message);
   itkExceptionMacro(<< message);
   return 0;
 #else
@@ -284,7 +284,7 @@ PolydataDummyPenalty<TElastix>::ReadMesh(const std::string & meshFileName, typen
   auto meshReader = itk::MeshFileReader<MeshType>::New();
   meshReader->SetFileName(meshFileName);
 
-  log::info(std::ostringstream{} << "  Reading input mesh file: " << meshFileName);
+  this->GetLogger().info(std::ostringstream{} << "  Reading input mesh file: " << meshFileName);
   try
   {
     // meshReader->Update();
@@ -292,13 +292,13 @@ PolydataDummyPenalty<TElastix>::ReadMesh(const std::string & meshFileName, typen
   }
   catch (const itk::ExceptionObject & err)
   {
-    log::error(std::ostringstream{} << "  Error while opening input mesh file.\n" << err);
+    this->GetLogger().error(std::ostringstream{} << "  Error while opening input mesh file.\n" << err);
   }
 
   /** Some user-feedback. */
   mesh = meshReader->GetOutput();
   unsigned long nrofpoints = mesh->GetNumberOfPoints();
-  log::info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
+  this->GetLogger().info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
 
   return nrofpoints;
 #endif
@@ -315,7 +315,7 @@ PolydataDummyPenalty<TElastix>::WriteResultMesh(const std::string & filename, Me
 {
 #ifdef ELX_NO_FILESYSTEM_ACCESS
   const std::string message = "File IO not supported in WebAssembly builds.";
-  log::error(message);
+  this->GetLogger().error(message);
   itkExceptionMacro(<< message);
 #else
   /** Set the points of the latest transformation. */
@@ -413,27 +413,27 @@ PolydataDummyPenalty<TElastix>::ReadTransformixPoints(const std::string &       
   ippReader->SetFileName(filename);
 
   /** Read the input points. */
-  log::info(std::ostringstream{} << "  Reading input point file: " << filename);
+  this->GetLogger().info(std::ostringstream{} << "  Reading input point file: " << filename);
   try
   {
     ippReader->Update();
   }
   catch (const itk::ExceptionObject & err)
   {
-    log::error(std::ostringstream{} << "  Error while opening input point file.\n" << err);
+    this->GetLogger().error(std::ostringstream{} << "  Error while opening input point file.\n" << err);
   }
 
   /** Some user-feedback. */
   if (ippReader->GetPointsAreIndices())
   {
-    log::info("  Input points are specified as image indices.");
+    this->GetLogger().info("  Input points are specified as image indices.");
   }
   else
   {
-    log::info("  Input points are specified in world coordinates.");
+    this->GetLogger().info("  Input points are specified in world coordinates.");
   }
   const unsigned int nrofpoints = ippReader->GetNumberOfPoints();
-  log::info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
+  this->GetLogger().info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
 
   /** Get the set of input points. */
   typename DummyPointSetType::Pointer inputPointSet = ippReader->GetOutput();

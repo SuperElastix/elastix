@@ -85,6 +85,10 @@ constexpr const char * elastixHelpText =
 int
 main(int argc, char ** argv)
 {
+  // The logger of this process, shared with the components of elastix. It is set up as soon as the output directory is
+  // known.
+  elx::log logger;
+
   try
   {
     elastix::BaseComponent::InitializeElastixExecutable();
@@ -224,7 +228,7 @@ main(int argc, char ** argv)
       {
         /** Setup the log system. */
         const std::string logFileName = outFolder + "elastix.log";
-        const int         returndummy2 = elx::log::setup(logFileName, true, true, level) ? 0 : 1;
+        const int         returndummy2 = logger.setup(logFileName, true, true, level) ? 0 : 1;
 
         if (returndummy2 != 0)
         {
@@ -245,28 +249,28 @@ main(int argc, char ** argv)
       return returndummy;
     }
 
-    elx::log::info("");
+    logger.info("");
 
     /** Declare a timer, start it and print the start time. */
     itk::TimeProbe totaltimer;
     totaltimer.Start();
-    elx::log::info(std::ostringstream{} << "elastix is started at " << GetCurrentDateAndTime() << ".\n");
+    logger.info(std::ostringstream{} << "elastix is started at " << GetCurrentDateAndTime() << ".\n");
 
     // Print where elastix was run, and print its version information.
-    elx::log::info(std::ostringstream{} << "which elastix:   " << argv[0] << '\n'
-                                        << elx::GetExtendedVersionInformation("elastix", "  ")
-                                        << elx::MakeStringOfCommandLineArguments(argv));
+    logger.info(std::ostringstream{} << "which elastix:   " << argv[0] << '\n'
+                                     << elx::GetExtendedVersionInformation("elastix", "  ")
+                                     << elx::MakeStringOfCommandLineArguments(argv));
 
     itksys::SystemInformation info;
     info.RunCPUCheck();
     info.RunOSCheck();
     info.RunMemoryCheck();
-    elx::log::info(std::ostringstream{} << "elastix runs at: " << info.GetHostname() << '\n'
-                                        << "  " << info.GetOSName() << " " << info.GetOSRelease()
-                                        << (info.Is64Bits() ? " (x64), " : ", ") << info.GetOSVersion() << '\n'
-                                        << "  with " << info.GetTotalPhysicalMemory() << " MB memory, and "
-                                        << info.GetNumberOfPhysicalCPU() << " cores @ "
-                                        << static_cast<unsigned int>(info.GetProcessorClockFrequency()) << " MHz.");
+    logger.info(std::ostringstream{} << "elastix runs at: " << info.GetHostname() << '\n'
+                                     << "  " << info.GetOSName() << " " << info.GetOSRelease()
+                                     << (info.Is64Bits() ? " (x64), " : ", ") << info.GetOSVersion() << '\n'
+                                     << "  with " << info.GetTotalPhysicalMemory() << " MB memory, and "
+                                     << info.GetNumberOfPhysicalCPU() << " cores @ "
+                                     << static_cast<unsigned int>(info.GetProcessorClockFrequency()) << " MHz.");
 
 
     ObjectPointer                             transform = nullptr;
@@ -289,6 +293,7 @@ main(int argc, char ** argv)
     {
       /** Create another instance of ElastixMain. */
       const auto elastixMain = ElastixMainType::New();
+      elastixMain->SetLogger(logger);
 
       /** Set stuff we get from a former registration. */
       elastixMain->SetInitialTransform(transform);
@@ -310,15 +315,15 @@ main(int argc, char ** argv)
       parameterFileList.pop();
 
       /** Print a start message. */
-      elx::log::info(std::ostringstream{}
-                     << "-------------------------------------------------------------------------\n"
-                     << '\n'
-                     << "Running elastix with parameter file " << i << ": \"" << parameterFileName << "\".\n");
+      logger.info(std::ostringstream{} << "-------------------------------------------------------------------------\n"
+                                       << '\n'
+                                       << "Running elastix with parameter file " << i << ": \"" << parameterFileName
+                                       << "\".\n");
 
       /** Declare a timer, start it and print the start time. */
       itk::TimeProbe timer;
       timer.Start();
-      elx::log::info(std::ostringstream{} << "Current time: " << GetCurrentDateAndTime() << ".");
+      logger.info(std::ostringstream{} << "Current time: " << GetCurrentDateAndTime() << ".");
 
       /** Start registration. */
       returndummy = elastixMain->Run(argMap);
@@ -326,7 +331,7 @@ main(int argc, char ** argv)
       /** Check for errors. */
       if (returndummy != 0)
       {
-        elx::log::error("Errors occurred!");
+        logger.error("Errors occurred!");
         return returndummy;
       }
 
@@ -341,22 +346,22 @@ main(int argc, char ** argv)
       fixedImageOriginalDirectionFlat = elastixMain->GetOriginalFixedImageDirectionFlat();
 
       /** Print a finish message. */
-      elx::log::info(std::ostringstream{} << "Running elastix with parameter file " << i << ": \"" << parameterFileName
-                                          << "\", has finished.\n");
+      logger.info(std::ostringstream{} << "Running elastix with parameter file " << i << ": \"" << parameterFileName
+                                       << "\", has finished.\n");
 
       /** Stop timer and print it. */
       timer.Stop();
-      elx::log::info(std::ostringstream{} << "\nCurrent time: " << GetCurrentDateAndTime() << ".\n"
-                                          << "Time used for running elastix with this parameter file:\n  "
-                                          << ConvertSecondsToDHMS(timer.GetMean(), 1) << ".\n");
+      logger.info(std::ostringstream{} << "\nCurrent time: " << GetCurrentDateAndTime() << ".\n"
+                                       << "Time used for running elastix with this parameter file:\n  "
+                                       << ConvertSecondsToDHMS(timer.GetMean(), 1) << ".\n");
     } // end loop over registrations
 
-    elx::log::info("-------------------------------------------------------------------------\n");
+    logger.info("-------------------------------------------------------------------------\n");
 
     /** Stop totaltimer and print it. */
     totaltimer.Stop();
-    elx::log::info(std::ostringstream{} << "Total time elapsed: " << ConvertSecondsToDHMS(totaltimer.GetMean(), 1)
-                                        << ".\n");
+    logger.info(std::ostringstream{} << "Total time elapsed: " << ConvertSecondsToDHMS(totaltimer.GetMean(), 1)
+                                     << ".\n");
 
     /**
      * Make sure all the components that are defined in a Module (.DLL/.so)
@@ -374,7 +379,7 @@ main(int argc, char ** argv)
   }
   catch (const std::exception & stdException)
   {
-    elx::ReportTerminatingException("elastix", stdException);
+    elx::ReportTerminatingException("elastix", stdException, logger);
   }
   catch (...)
   {

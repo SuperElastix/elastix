@@ -147,7 +147,7 @@ RSGDEachParameterApart<TElastix>::AfterEachResolution()
   }();
   /** Print the stopping condition */
 
-  log::info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
+  this->GetLogger().info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
 
 } // end AfterEachResolution
 
@@ -162,7 +162,7 @@ RSGDEachParameterApart<TElastix>::AfterRegistration()
 {
   /** Print the best metric value */
   double bestValue = this->GetValue();
-  log::info(std::ostringstream{} << '\n' << "Final metric value  = " << bestValue);
+  this->GetLogger().info(std::ostringstream{} << '\n' << "Final metric value  = " << bestValue);
 
 } // end AfterRegistration
 

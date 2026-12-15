@@ -80,6 +80,10 @@ constexpr const char * transformixHelpText =
 int
 main(int argc, char ** argv)
 {
+  // The logger of this process, shared with the components of transformix. It is set up as soon as the output
+  // directory is known.
+  elx::log logger;
+
   try
   {
     elastix::BaseComponent::InitializeElastixExecutable();
@@ -219,7 +223,7 @@ main(int argc, char ** argv)
       {
         /** Setup the log system. */
         logFileName = argMap["-out"] + "transformix.log";
-        int returndummy2 = elx::log::setup(logFileName, true, true, level) ? 0 : 1;
+        int returndummy2 = logger.setup(logFileName, true, true, level) ? 0 : 1;
         if (returndummy2)
         {
           std::cerr << "ERROR while setting up the log system." << std::endl;
@@ -239,28 +243,28 @@ main(int argc, char ** argv)
       return returndummy;
     }
 
-    elx::log::info("");
+    logger.info("");
 
     /** Declare a timer, start it and print the start time. */
     itk::TimeProbe totaltimer;
     totaltimer.Start();
-    elx::log::info(std::ostringstream{} << "transformix is started at " << GetCurrentDateAndTime() << ".\n");
+    logger.info(std::ostringstream{} << "transformix is started at " << GetCurrentDateAndTime() << ".\n");
 
     // Print where transformix was run, and print its version information.
-    elx::log::info(std::ostringstream{} << "which transformix:   " << argv[0] << '\n'
-                                        << elx::GetExtendedVersionInformation("transformix", "  ")
-                                        << elx::MakeStringOfCommandLineArguments(argv));
+    logger.info(std::ostringstream{} << "which transformix:   " << argv[0] << '\n'
+                                     << elx::GetExtendedVersionInformation("transformix", "  ")
+                                     << elx::MakeStringOfCommandLineArguments(argv));
 
     itksys::SystemInformation info;
     info.RunCPUCheck();
     info.RunOSCheck();
     info.RunMemoryCheck();
-    elx::log::info(std::ostringstream{} << "transformix runs at: " << info.GetHostname() << '\n'
-                                        << "  " << info.GetOSName() << " " << info.GetOSRelease()
-                                        << (info.Is64Bits() ? " (x64), " : ", ") << info.GetOSVersion() << '\n'
-                                        << "  with " << info.GetTotalPhysicalMemory() << " MB memory, and "
-                                        << info.GetNumberOfPhysicalCPU() << " cores @ "
-                                        << static_cast<unsigned int>(info.GetProcessorClockFrequency()) << " MHz.");
+    logger.info(std::ostringstream{} << "transformix runs at: " << info.GetHostname() << '\n'
+                                     << "  " << info.GetOSName() << " " << info.GetOSRelease()
+                                     << (info.Is64Bits() ? " (x64), " : ", ") << info.GetOSVersion() << '\n'
+                                     << "  with " << info.GetTotalPhysicalMemory() << " MB memory, and "
+                                     << info.GetNumberOfPhysicalCPU() << " cores @ "
+                                     << static_cast<unsigned int>(info.GetProcessorClockFrequency()) << " MHz.");
 
     /**
      * ********************* START TRANSFORMATION *******************
@@ -268,9 +272,10 @@ main(int argc, char ** argv)
 
     /** Set transformix. */
     transformix = TransformixMainType::New();
+    transformix->SetLogger(logger);
 
     /** Print a start message. */
-    elx::log::info(std::ostringstream{} << "Running transformix with parameter file \"" << argMap["-tp"] << "\".\n");
+    logger.info(std::ostringstream{} << "Running transformix with parameter file \"" << argMap["-tp"] << "\".\n");
 
     /** Run transformix. */
     returndummy = transformix->Run(argMap);
@@ -278,15 +283,15 @@ main(int argc, char ** argv)
     /** Check if transformix run without errors. */
     if (returndummy != 0)
     {
-      elx::log::error("Errors occurred");
+      logger.error("Errors occurred");
       return returndummy;
     }
 
     /** Stop timer and print it. */
     totaltimer.Stop();
-    elx::log::info(std::ostringstream{} << "\ntransformix has finished at " << GetCurrentDateAndTime() << ".\n"
-                                        << "Total time elapsed: " << ConvertSecondsToDHMS(totaltimer.GetMean(), 1)
-                                        << ".\n");
+    logger.info(std::ostringstream{} << "\ntransformix has finished at " << GetCurrentDateAndTime() << ".\n"
+                                     << "Total time elapsed: " << ConvertSecondsToDHMS(totaltimer.GetMean(), 1)
+                                     << ".\n");
 
     /** Clean up. */
     transformix = nullptr;
@@ -296,7 +301,7 @@ main(int argc, char ** argv)
   }
   catch (const std::exception & stdException)
   {
-    elx::ReportTerminatingException("transformix", stdException);
+    elx::ReportTerminatingException("transformix", stdException, logger);
   }
   catch (...)
   {

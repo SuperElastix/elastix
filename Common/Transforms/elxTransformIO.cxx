@@ -192,7 +192,7 @@ elastix::TransformIO::ConvertItkTransformBaseToSingleItkTransform(const itk::Tra
 
 
 void
-elastix::TransformIO::Write(const itk::Object & itkTransform, const std::string & fileName)
+elastix::TransformIO::Write(const itk::Object & itkTransform, const std::string & fileName, const log & logger)
 {
 #ifdef ELX_NO_FILESYSTEM_ACCESS
   itkGenericExceptionMacro("File IO not supported in WebAssembly builds.");
@@ -207,7 +207,7 @@ elastix::TransformIO::Write(const itk::Object & itkTransform, const std::string 
   }
   catch (const std::exception & stdException)
   {
-    log::error(std::ostringstream{} << "Error trying to write " << fileName << ":\n" << stdException.what());
+    logger.error(std::ostringstream{} << "Error trying to write " << fileName << ":\n" << stdException.what());
   }
 #endif
 }

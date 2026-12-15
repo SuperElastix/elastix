@@ -101,7 +101,7 @@ TranslationTransformElastix<TElastix>::InitializeTransform()
 
   /** Give feedback. */
   // \todo: should perhaps also print fixed parameters
-  log::info(std::ostringstream{} << "Transform parameters are initialized as: " << this->GetParameters());
+  this->GetLogger().info(std::ostringstream{} << "Transform parameters are initialized as: " << this->GetParameters());
 
 } // end InitializeTransform()
 
