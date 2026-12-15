@@ -45,13 +45,15 @@ AdvancedNormalizedCorrelationMetric<TElastix>::BeforeEachResolution()
 
     if (subtractMean)
     {
-      log::info("From elastix > version 5.1.0, AdvancedNormalizedCorrelationMetric ignores parameter SubtractMean, and "
-                "just behaves as if its value is true.");
+      this->GetLogger().info(
+        "From elastix > version 5.1.0, AdvancedNormalizedCorrelationMetric ignores parameter SubtractMean, and "
+        "just behaves as if its value is true.");
     }
     else
     {
-      log::warn("From elastix > version 5.1.0, AdvancedNormalizedCorrelationMetric no longer supports \"false\" as "
-                "value of parameter SubtractMean! It just behaves as if its value is true!");
+      this->GetLogger().warn(
+        "From elastix > version 5.1.0, AdvancedNormalizedCorrelationMetric no longer supports \"false\" as "
+        "value of parameter SubtractMean! It just behaves as if its value is true!");
     }
   }
 
@@ -70,8 +72,8 @@ AdvancedNormalizedCorrelationMetric<TElastix>::Initialize()
   timer.Start();
   this->Superclass1::Initialize();
   timer.Stop();
-  log::info(std::ostringstream{} << "Initialization of AdvancedNormalizedCorrelation metric took: "
-                                 << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{} << "Initialization of AdvancedNormalizedCorrelation metric took: "
+                                              << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
 
 } // end Initialize()
 

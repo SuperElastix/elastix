@@ -90,11 +90,11 @@ Configuration::PrintParameterFile() const
   std::string params = itk::ParameterFileParser::ReturnParameterFileAsString(m_ParameterFileName);
 
   /** Separate clearly in log-file, before and after writing the parameter file. */
-  log::info_to_log_file(std::ostringstream{}
-                        << '\n'
-                        << "=============== start of ParameterFile: " << m_ParameterFileName << " ===============\n"
-                        << params << '\n'
-                        << "=============== end of ParameterFile: " << m_ParameterFileName << " ===============\n");
+  this->GetLogger().info_to_log_file(
+    std::ostringstream{} << '\n'
+                         << "=============== start of ParameterFile: " << m_ParameterFileName << " ===============\n"
+                         << params << '\n'
+                         << "=============== end of ParameterFile: " << m_ParameterFileName << " ===============\n");
 
 } // end PrintParameterFile()
 
@@ -107,11 +107,11 @@ void
 Configuration::PrintParameterMap() const
 {
   // Separate clearly in log-file, before and after writing the parameter map.
-  log::info_to_log_file(std::ostringstream{}
-                        << "\n=============== start of ParameterMap ===============\n"
-                        << Conversion::ParameterMapToString(m_ParameterMapInterface.GetParameterMap(),
-                                                            ParameterMapStringFormat::LegacyTxt)
-                        << "\n=============== end of ParameterMap ===============\n");
+  this->GetLogger().info_to_log_file(std::ostringstream{}
+                                     << "\n=============== start of ParameterMap ===============\n"
+                                     << Conversion::ParameterMapToString(m_ParameterMapInterface.GetParameterMap(),
+                                                                         ParameterMapStringFormat::LegacyTxt)
+                                     << "\n=============== end of ParameterMap ===============\n");
 
 } // end PrintParameterMap()
 
@@ -152,14 +152,14 @@ Configuration::AfterRegistration()
         std::count(parameterAccessFlags, parameterAccessFlags + parameterMap.size(), false);
       numberOfUnusedParameters > 0)
   {
-    log::warn("WARNING: " + std::to_string(numberOfUnusedParameters) + " unused parameter(s) found!");
+    this->GetLogger().warn("WARNING: " + std::to_string(numberOfUnusedParameters) + " unused parameter(s) found!");
     std::size_t i{};
 
     for (const auto & pair : parameterMap)
     {
       if (!parameterAccessFlags[i])
       {
-        log::warn("  Unused parameter: " + pair.first);
+        this->GetLogger().warn("  Unused parameter: " + pair.first);
       }
       ++i;
     }
@@ -240,21 +240,21 @@ Configuration::Initialize(const CommandLineArgumentMapType & _arg)
   }
   else if (p.empty() && tp.empty())
   {
-    log::error(std::ostringstream{} << "ERROR: No (Transform-)Parameter file has been entered\n"
-                                    << "for elastix: command line option \"-p\"\n"
-                                    << "for transformix: command line option \"-tp\"");
+    this->GetLogger().error(std::ostringstream{} << "ERROR: No (Transform-)Parameter file has been entered\n"
+                                                 << "for elastix: command line option \"-p\"\n"
+                                                 << "for transformix: command line option \"-tp\"");
     return 1;
   }
   else
   {
     /** Both "p" and "tp" are used, which is prohibited. */
-    log::error("ERROR: Both \"-p\" and \"-tp\" are used, which is prohibited.");
+    this->GetLogger().error("ERROR: Both \"-p\" and \"-tp\" are used, which is prohibited.");
     return 1;
   }
 
   try
   {
-    log::info("Reading the elastix parameters from file ...\n");
+    this->GetLogger().info("Reading the elastix parameters from file ...\n");
 
     // Read the parameter map from the parameter file and add data from a possible external transform file.
     m_ParameterMapInterface.SetParameterMap(AddDataFromExternalTransformFile(
@@ -262,7 +262,7 @@ Configuration::Initialize(const CommandLineArgumentMapType & _arg)
   }
   catch (const itk::ExceptionObject & excp)
   {
-    log::error(std::ostringstream{} << "ERROR: when reading the parameter file:\n" << excp);
+    this->GetLogger().error(std::ostringstream{} << "ERROR: when reading the parameter file:\n" << excp);
     return 1;
   }
 
@@ -318,14 +318,15 @@ Configuration::InitializeWithInitialTransform(const std::string & initialTransfo
       }
       catch (const std::exception & exception2)
       {
-        log::error(std::ostringstream{} << "ERROR: when reading the initial transform parameter file:\n"
-                                        << exception2.what());
+        this->GetLogger().error(std::ostringstream{} << "ERROR: when reading the initial transform parameter file:\n"
+                                                     << exception2.what());
         return false;
       }
     }
     else
     {
-      log::error(std::ostringstream{} << "ERROR: when reading the initial transform file:\n" << exception1.what());
+      this->GetLogger().error(std::ostringstream{} << "ERROR: when reading the initial transform file:\n"
+                                                   << exception1.what());
       return false;
     }
   }

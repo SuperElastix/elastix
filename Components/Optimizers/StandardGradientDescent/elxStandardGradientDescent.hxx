@@ -86,8 +86,8 @@ StandardGradientDescent<TElastix>::BeforeEachResolution()
   this->SetMaximumNumberOfSamplingAttempts(maximumNumberOfSamplingAttempts);
   if (maximumNumberOfSamplingAttempts > 5)
   {
-    log::warn(
-      std::ostringstream{} << "\nWARNING: You have set MaximumNumberOfSamplingAttempts to "
+    this->GetLogger().warn(std::ostringstream{}
+                           << "\nWARNING: You have set MaximumNumberOfSamplingAttempts to "
                            << maximumNumberOfSamplingAttempts << ".\n"
                            << "  This functionality is known to cause problems (stack overflow) for large values.\n"
                            << "  If elastix stops or segfaults for no obvious reason, reduce this value.\n"
@@ -144,7 +144,7 @@ StandardGradientDescent<TElastix>::AfterEachResolution()
   }();
 
   /** Print the stopping condition */
-  log::info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
+  this->GetLogger().info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
 
 } // end AfterEachResolution()
 
@@ -159,7 +159,7 @@ StandardGradientDescent<TElastix>::AfterRegistration()
 {
   /** Print the best metric value */
   double bestValue = this->GetValue();
-  log::info(std::ostringstream{} << '\n' << "Final metric value  = " << bestValue);
+  this->GetLogger().info(std::ostringstream{} << '\n' << "Final metric value  = " << bestValue);
 
 } // end AfterRegistration()
 

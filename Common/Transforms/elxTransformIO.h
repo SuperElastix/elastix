@@ -20,6 +20,7 @@
 
 #include "itkAdvancedCombinationTransform.h"
 #include "ExternalTransform/elxAdvancedTransformAdapter.h"
+#include "elxlog.h"
 
 #include <itkCompositeTransform.h>
 #include <itkTransform.h>
@@ -142,7 +143,7 @@ public:
   /// the use case of `ElastixRegistrationMethod::GenerateData()`, which uses an `itk::Object` pointer to an external
   /// transform.
   static void
-  Write(const itk::Object & itkTransform, const std::string & fileName);
+  Write(const itk::Object & itkTransform, const std::string & fileName, const log & logger);
 
   static itk::TransformBase::Pointer
   Read(const std::string & fileName);

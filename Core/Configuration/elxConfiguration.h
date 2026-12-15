@@ -83,6 +83,19 @@ public:
   void
   SetCommandLineArgument(const std::string & key, const std::string & value);
 
+  /** Set/Get the logger. To be set before initializing the configuration. */
+  void
+  SetLogger(const log & logger)
+  {
+    m_Logger = logger;
+  }
+
+  const log &
+  GetLogger() const
+  {
+    return m_Logger;
+  }
+
   /** Get/Set the name of the parameterFileName. */
   itkGetStringMacro(ParameterFileName);
   itkSetStringMacro(ParameterFileName);
@@ -169,7 +182,7 @@ public:
       parameterValue, parameterName, entry_nr, produceWarningMessage, warningMessage);
     if (!warningMessage.empty())
     {
-      log::warn(warningMessage);
+      this->GetLogger().warn(warningMessage);
     }
 
     return found;
@@ -186,7 +199,7 @@ public:
     bool        found = m_ParameterMapInterface.ReadParameter(parameterValue, parameterName, entry_nr, warningMessage);
     if (!warningMessage.empty())
     {
-      log::warn(warningMessage);
+      this->GetLogger().warn(warningMessage);
     }
 
     return found;
@@ -209,7 +222,7 @@ public:
       parameterValue, parameterName, prefix, entry_nr, default_entry_nr, produceWarningMessage, warningMessage);
     if (!warningMessage.empty())
     {
-      log::warn(warningMessage);
+      this->GetLogger().warn(warningMessage);
     }
 
     return found;
@@ -231,7 +244,7 @@ public:
       parameterValue, parameterName, prefix, entry_nr, default_entry_nr, warningMessage);
     if (!warningMessage.empty())
     {
-      log::warn(warningMessage);
+      this->GetLogger().warn(warningMessage);
     }
 
     return found;
@@ -311,7 +324,7 @@ public:
       parameterValues, parameterName, entry_nr_start, entry_nr_end, produceWarningMessage, warningMessage);
     if (!warningMessage.empty())
     {
-      log::warn(warningMessage);
+      this->GetLogger().warn(warningMessage);
     }
 
     return found;
@@ -343,6 +356,7 @@ private:
   CommandLineArgumentMapType m_CommandLineArgumentMap{};
   std::string                m_ParameterFileName{};
   itk::ParameterMapInterface m_ParameterMapInterface{};
+  log                        m_Logger{};
 
   // Tells for each parameter whether it is accessed.
   std::unique_ptr<bool[]> m_ParameterAccessFlags;

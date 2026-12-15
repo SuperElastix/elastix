@@ -50,7 +50,7 @@ IterationInfo::RemoveTargetCell(const char * const cellName)
 }
 
 void
-IterationInfo::WriteHeaders() const
+IterationInfo::WriteHeaders(const log & logger) const
 {
   std::string headers;
   const auto  begin = m_CellMap.cbegin();
@@ -66,7 +66,7 @@ IterationInfo::WriteHeaders() const
       headers += it->first;
     }
   }
-  log::info(headers);
+  logger.info(headers);
 
   if (m_OutputFile)
   {
@@ -76,7 +76,7 @@ IterationInfo::WriteHeaders() const
 
 
 void
-IterationInfo::WriteBufferedData()
+IterationInfo::WriteBufferedData(const log & logger)
 {
   std::string data;
   const auto  begin = m_CellMap.cbegin();
@@ -92,7 +92,7 @@ IterationInfo::WriteBufferedData()
       data += it->second.str();
     }
   }
-  log::info(data);
+  logger.info(data);
 
   if (m_OutputFile)
   {

@@ -41,9 +41,10 @@ ReducedDimensionBSplineResampleInterpolator<TElastix>::BeforeRegistration()
     this->m_Configuration->ReadParameter(splineOrder, "FinalReducedDimensionBSplineInterpolationOrder", 0, false);
   if (oldstyle)
   {
-    log::warn(std::ostringstream{}
-              << "WARNING: FinalReducedDimensionBSplineInterpolator parameter is depecrated. Replace it by "
-                 "FinalBSplineInterpolationOrder");
+    this->GetLogger().warn(
+      std::ostringstream{}
+      << "WARNING: FinalReducedDimensionBSplineInterpolator parameter is depecrated. Replace it by "
+         "FinalBSplineInterpolationOrder");
   }
   this->m_Configuration->ReadParameter(splineOrder, "FinalBSplineInterpolationOrder", 0);
 
@@ -74,9 +75,10 @@ ReducedDimensionBSplineResampleInterpolator<TElastix>::ReadFromFile()
     this->m_Configuration->ReadParameter(splineOrder, "FinalReducedDimensionBSplineInterpolationOrder", 0, false);
   if (oldstyle)
   {
-    log::warn(std::ostringstream{}
-              << "WARNING: FinalReducedDimensionBSplineInterpolator parameter is depecrated. Replace it by "
-                 "FinalBSplineInterpolationOrder");
+    this->GetLogger().warn(
+      std::ostringstream{}
+      << "WARNING: FinalReducedDimensionBSplineInterpolator parameter is depecrated. Replace it by "
+         "FinalBSplineInterpolationOrder");
   }
   this->m_Configuration->ReadParameter(splineOrder, "FinalBSplineInterpolationOrder", 0);
 

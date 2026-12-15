@@ -396,7 +396,7 @@ Test_BSplineViaExternalTransformFile(const std::string & rootOutputDirectoryPath
   {
     const std::string transformFilePathName = rootOutputDirectoryPath + '/' + std::to_string(NDimension) +
                                               "D_SplineOrder=" + std::to_string(NSplineOrder) + '.' + fileNameExtension;
-    elx::TransformIO::Write(bsplineTransform, transformFilePathName);
+    elx::TransformIO::Write(bsplineTransform, transformFilePathName, elx::log{});
 
     transformixFilter.SetTransformParameterObject(
       CreateParameterObject({ // Parameters in alphabetic order:

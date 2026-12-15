@@ -19,6 +19,8 @@
 #ifndef elxComponentDatabase_h
 #define elxComponentDatabase_h
 
+#include "elxlog.h"
+
 #include "itkObject.h"
 #include "itkObjectFactory.h"
 #include <iostream>
@@ -109,13 +111,14 @@ public:
 
   /** Functions to get an entry in a map */
   PtrToCreator
-  GetCreator(const ComponentDescriptionType & name, IndexType i) const;
+  GetCreator(const ComponentDescriptionType & name, IndexType i, const log & logger) const;
 
   IndexType
   GetIndex(const PixelTypeDescriptionType & fixedPixelType,
            ImageDimensionType               fixedDimension,
            const PixelTypeDescriptionType & movingPixelType,
-           ImageDimensionType               movingDimension) const;
+           ImageDimensionType               movingDimension,
+           const log &                      logger) const;
 
 protected:
   ComponentDatabase() = default;

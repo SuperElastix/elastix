@@ -35,7 +35,7 @@ template <typename TElastix>
 unsigned int
 TranslationStackTransform<TElastix>::InitializeTranslationTransform()
 {
-  log::error("InitializeTranslationTransform");
+  this->GetLogger().error("InitializeTranslationTransform");
 
   m_DummySubTransform = ReducedDimensionTranslationTransformType::New();
   return 0;
@@ -50,7 +50,7 @@ template <typename TElastix>
 int
 TranslationStackTransform<TElastix>::BeforeAll()
 {
-  log::error("BeforeAll");
+  this->GetLogger().error("BeforeAll");
 
   /** Initialize translation transform. */
   return InitializeTranslationTransform();
@@ -65,7 +65,7 @@ template <typename TElastix>
 void
 TranslationStackTransform<TElastix>::BeforeRegistration()
 {
-  log::error("BeforeRegistration");
+  this->GetLogger().error("BeforeRegistration");
 
   /** Task 1 - Set the stack transform parameters. */
 
@@ -98,7 +98,7 @@ template <typename TElastix>
 void
 TranslationStackTransform<TElastix>::InitializeTransform()
 {
-  log::error("InitializeTransform");
+  this->GetLogger().error("InitializeTransform");
 
   /** Initialize the m_DummySubTransform */
   m_DummySubTransform->SetIdentity();
@@ -121,7 +121,7 @@ template <typename TElastix>
 void
 TranslationStackTransform<TElastix>::ReadFromFile()
 {
-  log::error("ReadFromFile");
+  this->GetLogger().error("ReadFromFile");
 
   if (!this->HasITKTransformParameters())
   {

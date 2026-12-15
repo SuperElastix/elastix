@@ -69,7 +69,8 @@ DeformationFieldTransform<TElastix>::ReadFromFile()
   this->m_Configuration->ReadParameter(fileName, "DeformationFieldFileName", 0);
   if (fileName.empty())
   {
-    log::error("ERROR: the entry (DeformationFieldFileName \"...\") is missing in the transform parameter file!");
+    this->GetLogger().error(
+      "ERROR: the entry (DeformationFieldFileName \"...\") is missing in the transform parameter file!");
     itkExceptionMacro("Error while reading transform parameter file!");
   }
 
@@ -120,9 +121,9 @@ DeformationFieldTransform<TElastix>::ReadFromFile()
   }
   else
   {
-    log::error(
-      std::ostringstream{} << "Error while reading DeformationFieldInterpolationOrder from the parameter file\n"
-                           << "DeformationFieldInterpolationOrder can only be 0 or 1!");
+    this->GetLogger().error(std::ostringstream{}
+                            << "Error while reading DeformationFieldInterpolationOrder from the parameter file\n"
+                            << "DeformationFieldInterpolationOrder can only be 0 or 1!");
     itkExceptionMacro("Invalid deformation field interpolation order selected!");
   }
   this->m_DeformationFieldInterpolatingTransform->SetDeformationFieldInterpolator(interpolator);
@@ -166,7 +167,7 @@ DeformationFieldTransform<TElastix>::WriteDerivedTransformDataToFile() const
     err_str += "\nError while writing the deformationFieldImage.\n";
     excp.SetDescription(err_str);
     /** Print the exception. */
-    log::error(std::ostringstream{} << excp);
+    this->GetLogger().error(std::ostringstream{} << excp);
   }
 
 } // end WriteDerivedTransformDataToFile()

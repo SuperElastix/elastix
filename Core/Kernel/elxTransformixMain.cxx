@@ -81,7 +81,7 @@ TransformixMain::RunWithTransform(itk::TransformBase * const transform)
   catch (const itk::ExceptionObject & excp)
   {
     /** We just print the exception and let the program quit. */
-    log::error(std::ostringstream{} << excp);
+    this->GetLogger().error(std::ostringstream{} << excp);
     errorCode = 1;
     return errorCode;
   }
@@ -103,7 +103,8 @@ TransformixMain::RunWithTransform(itk::TransformBase * const transform)
   if (!creatingContextSuccessful)
   {
     /** Report and disable the GPU by releasing the context. */
-    log::info(std::ostringstream{} << errorMessage << '\n' << "  OpenCL processing in transformix is disabled.\n");
+    this->GetLogger().info(std::ostringstream{} << errorMessage << '\n'
+                                                << "  OpenCL processing in transformix is disabled.\n");
 
     itk::OpenCLContext::Pointer context = itk::OpenCLContext::GetInstance();
     context->Release();
@@ -115,6 +116,7 @@ TransformixMain::RunWithTransform(itk::TransformBase * const transform)
   auto & elastixBase = this->GetElastixBase();
 
   /** Set some information in the ElastixBase. */
+  elastixBase.SetLogger(this->GetLogger());
   elastixBase.SetConfiguration(MainBase::GetConfiguration());
   elastixBase.SetTransformConfigurations(MainBase::m_TransformConfigurations);
   elastixBase.SetDBIndex(MainBase::m_DBIndex);
@@ -139,7 +141,7 @@ TransformixMain::RunWithTransform(itk::TransformBase * const transform)
   /** Check if all components could be created. */
   if (errorCode != 0)
   {
-    log::error("ERROR: One or more components could not be created.");
+    this->GetLogger().error("ERROR: One or more components could not be created.");
     return 1;
   }
 
@@ -156,7 +158,7 @@ TransformixMain::RunWithTransform(itk::TransformBase * const transform)
   catch (const itk::ExceptionObject & excp)
   {
     /** We just print the exception and let the program quit. */
-    log::error(std::ostringstream{} << "Exception while trying to apply a tranformation:\n" << excp);
+    this->GetLogger().error(std::ostringstream{} << "Exception while trying to apply a tranformation:\n" << excp);
     errorCode = 1;
   }
 
@@ -241,7 +243,7 @@ TransformixMain::InitDBIndex()
 
       if (MainBase::m_MovingImageDimension == 0)
       {
-        log::error("ERROR: The MovingImageDimension is not given.");
+        this->GetLogger().error("ERROR: The MovingImageDimension is not given.");
         return 1;
       }
     }
@@ -254,26 +256,28 @@ TransformixMain::InitDBIndex()
 
       if (MainBase::m_FixedImageDimension == 0)
       {
-        log::error("ERROR: The FixedImageDimension is not given.");
+        this->GetLogger().error("ERROR: The FixedImageDimension is not given.");
         return 1;
       }
     }
 
     /** Get the DBIndex from the ComponentDatabase. */
-    MainBase::m_DBIndex = this->GetComponentDatabase().GetIndex(MainBase::m_FixedImagePixelType,
-                                                                MainBase::m_FixedImageDimension,
-                                                                MainBase::m_MovingImagePixelType,
-                                                                MainBase::m_MovingImageDimension);
+    MainBase::m_DBIndex = GetComponentDatabase(this->GetLogger())
+                            .GetIndex(MainBase::m_FixedImagePixelType,
+                                      MainBase::m_FixedImageDimension,
+                                      MainBase::m_MovingImagePixelType,
+                                      MainBase::m_MovingImageDimension,
+                                      this->GetLogger());
     if (MainBase::m_DBIndex == 0)
     {
-      log::error("ERROR: Something went wrong in the ComponentDatabase.");
+      this->GetLogger().error("ERROR: Something went wrong in the ComponentDatabase.");
       return 1;
     }
 
   } // end if configuration.Initialized();
   else
   {
-    log::error("ERROR: The configuration object has not been initialized.");
+    this->GetLogger().error("ERROR: The configuration object has not been initialized.");
     return 1;
   }
 
@@ -302,6 +306,7 @@ TransformixMain::EnterCommandLineArgumentsWithTransformParameterMaps(
      * command line parameters entered by the user.
      */
     const auto configuration = Configuration::New();
+    configuration->SetLogger(this->GetLogger());
     configuration->InitializeWithParameterMap(argmap, transformParameterMaps[i]);
     m_TransformConfigurations[i] = configuration;
 

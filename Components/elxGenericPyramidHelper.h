@@ -102,9 +102,9 @@ public:
 
     if (!foundRescale && pyramid.GetConfiguration()->GetPrintErrorMessages())
     {
-      log::warn(std::ostringstream{} << "WARNING: the " << pyramidAdjective
-                                     << " pyramid rescale schedule is not fully specified!\n"
-                                     << "  A default pyramid rescale schedule is used.");
+      pyramid.GetLogger().warn(std::ostringstream{} << "WARNING: the " << pyramidAdjective
+                                                    << " pyramid rescale schedule is not fully specified!\n"
+                                                    << "  A default pyramid rescale schedule is used.");
     }
     else
     {
@@ -115,11 +115,11 @@ public:
 
       if (newSchedule != rescaleSchedule)
       {
-        log::warn(
-          std::ostringstream{} << "WARNING: the " << pyramidAdjective
-                               << " pyramid rescale schedule is adjusted!\n  Input schedule from configuration:\n"
-                               << rescaleSchedule << "\n  Adjusted schedule:\n"
-                               << newSchedule);
+        pyramid.GetLogger().warn(std::ostringstream{}
+                                 << "WARNING: the " << pyramidAdjective
+                                 << " pyramid rescale schedule is adjusted!\n  Input schedule from configuration:\n"
+                                 << rescaleSchedule << "\n  Adjusted schedule:\n"
+                                 << newSchedule);
       }
     }
 
@@ -148,9 +148,9 @@ public:
 
     if (!foundSmoothing && pyramid.GetConfiguration()->GetPrintErrorMessages())
     {
-      log::warn(std::ostringstream{} << "WARNING: the " << pyramidAdjective
-                                     << " pyramid smoothing schedule is not fully specified!\n"
-                                     << "  A default pyramid smoothing schedule is used.");
+      pyramid.GetLogger().warn(std::ostringstream{} << "WARNING: the " << pyramidAdjective
+                                                    << " pyramid smoothing schedule is not fully specified!\n"
+                                                    << "  A default pyramid smoothing schedule is used.");
     }
     else
     {
@@ -161,11 +161,11 @@ public:
 
       if (newSchedule != smoothingSchedule)
       {
-        log::warn(
-          std::ostringstream{} << "WARNING: the " << pyramidAdjective
-                               << " pyramid smoothing schedule is adjusted!\n  Input schedule from configuration:\n"
-                               << smoothingSchedule << "\n  Adjusted schedule:\n"
-                               << newSchedule);
+        pyramid.GetLogger().warn(std::ostringstream{}
+                                 << "WARNING: the " << pyramidAdjective
+                                 << " pyramid smoothing schedule is adjusted!\n  Input schedule from configuration:\n"
+                                 << smoothingSchedule << "\n  Adjusted schedule:\n"
+                                 << newSchedule);
       }
     }
 

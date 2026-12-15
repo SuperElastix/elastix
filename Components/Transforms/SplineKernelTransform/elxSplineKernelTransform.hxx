@@ -118,7 +118,7 @@ SplineKernelTransform<TElastix>::BeforeAll()
   // Backwards compatibility stuff:
   if (!ipp.empty())
   {
-    log::warn("WARNING: -ipp is deprecated, use -fp instead.");
+    this->GetLogger().warn("WARNING: -ipp is deprecated, use -fp instead.");
 
     if (fp.empty())
     {
@@ -129,13 +129,13 @@ SplineKernelTransform<TElastix>::BeforeAll()
   /** Is the fixed landmark file specified? */
   if (ipp.empty() && fp.empty())
   {
-    log::error(std::ostringstream{} << "ERROR: -fp should be given for " << this->elxGetClassName()
-                                    << " in order to define the fixed image (source) landmarks.");
+    this->GetLogger().error(std::ostringstream{} << "ERROR: -fp should be given for " << this->elxGetClassName()
+                                                 << " in order to define the fixed image (source) landmarks.");
     return 1;
   }
   else
   {
-    log::info(std::ostringstream{} << "-fp       " << fp);
+    this->GetLogger().info(std::ostringstream{} << "-fp       " << fp);
   }
 
   /** Check if -mp is given. If the optional command "-mp"
@@ -146,11 +146,11 @@ SplineKernelTransform<TElastix>::BeforeAll()
   /** Is the moving landmark file specified? */
   if (mp.empty())
   {
-    log::info("-mp       unspecified, assumed equal to -fp");
+    this->GetLogger().info("-mp       unspecified, assumed equal to -fp");
   }
   else
   {
-    log::info(std::ostringstream{} << "-mp       " << mp);
+    this->GetLogger().info(std::ostringstream{} << "-mp       " << mp);
   }
 
   return 0;
@@ -174,7 +174,7 @@ SplineKernelTransform<TElastix>::BeforeRegistration()
   bool knownType = this->SetKernelType(kernelType);
   if (!knownType)
   {
-    log::error(std::ostringstream{} << "ERROR: The kernel type " << kernelType << " is not supported.");
+    this->GetLogger().error(std::ostringstream{} << "ERROR: The kernel type " << kernelType << " is not supported.");
     itkExceptionMacro("unable to configure " << this->GetComponentLabel());
   }
 
@@ -227,8 +227,8 @@ SplineKernelTransform<TElastix>::DetermineSourceLandmarks()
   const Configuration & configuration = itk::Deref(Superclass2::GetConfiguration());
 
   /** Load the fixed image landmarks. */
-  log::info(std::ostringstream{} << "Loading fixed image landmarks for " << this->GetComponentLabel() << ":"
-                                 << this->elxGetClassName() << ".");
+  this->GetLogger().info(std::ostringstream{} << "Loading fixed image landmarks for " << this->GetComponentLabel()
+                                              << ":" << this->elxGetClassName() << ".");
 
   std::string fp = configuration.GetCommandLineArgument("-fp");
   if (fp.empty())
@@ -243,11 +243,11 @@ SplineKernelTransform<TElastix>::DetermineSourceLandmarks()
   /** Set the fp as source landmarks. */
   itk::TimeProbe timer;
   timer.Start();
-  log::info("  Setting the fixed image landmarks (requiring large matrix inversion) ...");
+  this->GetLogger().info("  Setting the fixed image landmarks (requiring large matrix inversion) ...");
   this->m_KernelTransform->SetSourceLandmarks(landmarkPointSet);
   timer.Stop();
-  log::info(std::ostringstream{} << "  Setting the fixed image landmarks took: "
-                                 << Conversion::SecondsToDHMS(timer.GetMean(), 6));
+  this->GetLogger().info(std::ostringstream{} << "  Setting the fixed image landmarks took: "
+                                              << Conversion::SecondsToDHMS(timer.GetMean(), 6));
 
 } // end DetermineSourceLandmarks()
 
@@ -268,8 +268,8 @@ SplineKernelTransform<TElastix>::DetermineTargetLandmarks()
   }
 
   /** Load the moving image landmarks. */
-  log::info(std::ostringstream{} << "Loading moving image landmarks for " << this->GetComponentLabel() << ":"
-                                 << this->elxGetClassName() << ".");
+  this->GetLogger().info(std::ostringstream{} << "Loading moving image landmarks for " << this->GetComponentLabel()
+                                              << ":" << this->elxGetClassName() << ".");
 
   PointSetPointer landmarkPointSet;
   this->ReadLandmarkFile(mp, landmarkPointSet, false);
@@ -277,11 +277,11 @@ SplineKernelTransform<TElastix>::DetermineTargetLandmarks()
   /** Set the mp as target landmarks. */
   itk::TimeProbe timer;
   timer.Start();
-  log::info("  Setting the moving image landmarks ...");
+  this->GetLogger().info("  Setting the moving image landmarks ...");
   this->m_KernelTransform->SetTargetLandmarks(landmarkPointSet);
   timer.Stop();
-  log::info(std::ostringstream{} << "  Setting the moving image landmarks took: "
-                                 << Conversion::SecondsToDHMS(timer.GetMean(), 6));
+  this->GetLogger().info(std::ostringstream{} << "  Setting the moving image landmarks took: "
+                                              << Conversion::SecondsToDHMS(timer.GetMean(), 6));
 
   return true;
 
@@ -311,21 +311,21 @@ SplineKernelTransform<TElastix>::ReadLandmarkFile(const std::string & filename,
   }
   catch (const itk::ExceptionObject & err)
   {
-    log::error(std::ostringstream{} << "  Error while opening landmark file.\n" << err);
+    this->GetLogger().error(std::ostringstream{} << "  Error while opening landmark file.\n" << err);
     itkExceptionMacro("unable to configure " << this->GetComponentLabel());
   }
 
   /** Some user-feedback. */
   if (landmarkReader->GetPointsAreIndices())
   {
-    log::info("  Landmarks are specified as image indices.");
+    this->GetLogger().info("  Landmarks are specified as image indices.");
   }
   else
   {
-    log::info("  Landmarks are specified in world coordinates.");
+    this->GetLogger().info("  Landmarks are specified in world coordinates.");
   }
   const unsigned int nrofpoints = landmarkReader->GetNumberOfPoints();
-  log::info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
+  this->GetLogger().info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
 
   /** Get the set of input points. */
   landmarkPointSet = landmarkReader->GetOutput();
@@ -399,7 +399,7 @@ SplineKernelTransform<TElastix>::ReadFromFile()
   }
   else
   {
-    log::error("ERROR: the SplineKernelType is not given in the transform parameter file.");
+    this->GetLogger().error("ERROR: the SplineKernelType is not given in the transform parameter file.");
     itkExceptionMacro("unable to configure transform.");
   }
 
@@ -423,7 +423,7 @@ SplineKernelTransform<TElastix>::ReadFromFile()
     configuration.ReadParameter(fixedImageLandmarks, "FixedImageLandmarks", 0, numberOfParameters - 1, true);
   if (!retfil)
   {
-    log::error("ERROR: the FixedImageLandmarks are not given in the transform parameter file.");
+    this->GetLogger().error("ERROR: the FixedImageLandmarks are not given in the transform parameter file.");
     itkExceptionMacro("unable to configure transform.");
   }
 

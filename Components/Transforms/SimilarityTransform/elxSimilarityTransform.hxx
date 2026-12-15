@@ -74,7 +74,7 @@ SimilarityTransformElastix<TElastix>::ReadFromFile()
 
     if (!pointRead)
     {
-      log::error("ERROR: No center of rotation is specified in the transform parameter file.");
+      this->GetLogger().error("ERROR: No center of rotation is specified in the transform parameter file.");
       itkExceptionMacro("Transform parameter file is corrupt.");
     }
 
@@ -154,13 +154,13 @@ SimilarityTransformElastix<TElastix>::InitializeTransform()
   /** Give a warning if necessary. */
   if (!CORIndexInImage && centerGivenAsIndex)
   {
-    log::warn("WARNING: Center of Rotation (index) is not within image boundaries!");
+    this->GetLogger().warn("WARNING: Center of Rotation (index) is not within image boundaries!");
   }
 
   /** Give a warning if necessary. */
   if (!CORPointInImage && centerGivenAsPoint && !centerGivenAsIndex)
   {
-    log::warn("WARNING: Center of Rotation (point) is not within image boundaries!");
+    this->GetLogger().warn("WARNING: Center of Rotation (point) is not within image boundaries!");
   }
 
   /** Check if user wants automatic transform initialization; false by default.
@@ -241,7 +241,7 @@ SimilarityTransformElastix<TElastix>::InitializeTransform()
 
   /** Give feedback. */
   // \todo: should perhaps also print fixed parameters
-  log::info(std::ostringstream{} << "Transform parameters are initialized as: " << this->GetParameters());
+  this->GetLogger().info(std::ostringstream{} << "Transform parameters are initialized as: " << this->GetParameters());
 
 } // end InitializeTransform()
 
@@ -264,7 +264,7 @@ SimilarityTransformElastix<TElastix>::SetScales()
 
   if (automaticScalesEstimation)
   {
-    log::info("Scales are estimated automatically.");
+    this->GetLogger().info("Scales are estimated automatically.");
     this->AutomaticScalesEstimation(newscales);
   }
   else
@@ -299,7 +299,7 @@ SimilarityTransformElastix<TElastix>::SetScales()
     }
   } // end else: no automatic parameter estimation
 
-  log::info(std::ostringstream{} << "Scales for transform parameters are: " << newscales);
+  this->GetLogger().info(std::ostringstream{} << "Scales for transform parameters are: " << newscales);
 
   /** Set the scales into the optimizer. */
   this->m_Registration->GetAsITKBaseType()->GetModifiableOptimizer()->SetScales(newscales);

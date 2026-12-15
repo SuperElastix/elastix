@@ -58,12 +58,12 @@ CMAEvolutionStrategy<TElastix>::InitializeProgressVariables()
   this->Superclass1::InitializeProgressVariables();
 
   /** Print some settings that can be automatically determined by the optimizer. */
-  log::info(std::ostringstream{} << "The CMAEvolutionStrategy optimizer uses the following settings:\n"
-                                 << "PopulationSize = " << this->GetPopulationSize() << "\n"
-                                 << "NumberOfParents = " << this->GetNumberOfParents() << "\n"
-                                 << "UseCovarianceMatrixAdaptation = " << this->GetUseCovarianceMatrixAdaptation()
-                                 << "\n"
-                                 << "UpdateBDPeriod = " << this->GetUpdateBDPeriod() << "\n");
+  this->GetLogger().info(std::ostringstream{}
+                         << "The CMAEvolutionStrategy optimizer uses the following settings:\n"
+                         << "PopulationSize = " << this->GetPopulationSize() << "\n"
+                         << "NumberOfParents = " << this->GetNumberOfParents() << "\n"
+                         << "UseCovarianceMatrixAdaptation = " << this->GetUseCovarianceMatrixAdaptation() << "\n"
+                         << "UpdateBDPeriod = " << this->GetUpdateBDPeriod() << "\n");
 
 } // end InitializeProgressVariables
 
@@ -254,7 +254,7 @@ CMAEvolutionStrategy<TElastix>::AfterEachResolution()
   }();
 
   /** Print the stopping condition */
-  log::info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
+  this->GetLogger().info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
 
 } // end AfterEachResolution
 
@@ -270,7 +270,7 @@ CMAEvolutionStrategy<TElastix>::AfterRegistration()
   /** Print the best metric value */
 
   double bestValue = this->GetCurrentValue();
-  log::info(std::ostringstream{} << '\n' << "Final metric value  = " << bestValue);
+  this->GetLogger().info(std::ostringstream{} << '\n' << "Final metric value  = " << bestValue);
 
 } // end AfterRegistration
 

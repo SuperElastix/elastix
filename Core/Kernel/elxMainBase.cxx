@@ -52,20 +52,31 @@ namespace elastix
 MainBase::MainBase() = default;
 
 /**
+ * ********************* SetLogger ****************************
+ */
+void
+MainBase::SetLogger(const log & logger)
+{
+  m_Logger = logger;
+  m_Configuration->SetLogger(logger);
+} // end SetLogger
+
+/**
  * ********************* GetMutableComponentDatabase ****************************
  */
 ComponentDatabase &
-MainBase::GetMutableComponentDatabase()
+MainBase::GetMutableComponentDatabase(const log & logger)
 {
-  // Improved thread-safety by using C++11 "magic statics".
-  static const auto staticComponentDatabase = [] {
+  // Improved thread-safety by using C++11 "magic statics". Note that the components are loaded only once, so the
+  // loading is reported only to the logger of the very first call.
+  static const auto staticComponentDatabase = [&logger] {
     const auto componentDatabase = ComponentDatabase::New();
     const auto componentLoader = ComponentLoader::New();
     componentLoader->SetComponentDatabase(componentDatabase);
 
-    if (componentLoader->LoadComponents() != 0)
+    if (componentLoader->LoadComponents(logger) != 0)
     {
-      log::error("Loading components failed");
+      logger.error("Loading components failed");
     }
     return componentDatabase; // SmartPointer
   }();
@@ -77,9 +88,9 @@ MainBase::GetMutableComponentDatabase()
  * ********************* GetComponentDatabase ****************************
  */
 const ComponentDatabase &
-MainBase::GetComponentDatabase()
+MainBase::GetComponentDatabase(const log & logger)
 {
-  return GetMutableComponentDatabase();
+  return GetMutableComponentDatabase(logger);
 } // end GetComponentDatabase()
 
 
@@ -111,7 +122,7 @@ MainBase::Run(const ArgumentMapType & argmap)
    */
   if (m_Configuration->Initialize(argmap) != 0)
   {
-    log::error("ERROR: Something went wrong during initialization of the configuration object.");
+    this->GetLogger().error("ERROR: Something went wrong during initialization of the configuration object.");
   }
   return this->Run();
 } // end Run()
@@ -140,7 +151,7 @@ MainBase::GetElastixBase() const
  */
 
 bool
-MainBase::TryLoadComponentPlugin(const ComponentDescriptionType & componentName)
+MainBase::TryLoadComponentPlugin(const ComponentDescriptionType & componentName, const log & logger)
 {
   // Only lazy-load for IMPACT (keep it minimal).
   if (componentName != "Impact")
@@ -221,18 +232,18 @@ MainBase::TryLoadComponentPlugin(const ComponentDescriptionType & componentName)
                  itk::MultiThreaderBase::GetGlobalDefaultNumberOfThreads());
     }
 
-    const int ret = fn(&GetMutableComponentDatabase());
+    const int ret = fn(&GetMutableComponentDatabase(logger));
     if (ret != 0)
     {
       lastError = "InstallComponent returned non-zero (" + std::to_string(ret) + ") for " + libFileName;
       continue;
     }
 
-    log::info(std::ostringstream{} << "Lazy-loaded IMPACT plugin '" << pluginName << "'.");
+    logger.info(std::ostringstream{} << "Lazy-loaded IMPACT plugin '" << pluginName << "'.");
     return true;
   }
 
-  log::error(
+  logger.error(
     std::ostringstream{} << "IMPACT requested but could not be loaded.\n"
                          << "Tried plugins: ImpactMetricCuda, ImpactMetric\n"
                          << "Last error: " << (lastError.empty() ? "(none)" : lastError) << "\n"
@@ -247,7 +258,7 @@ MainBase::CreateComponent(const ComponentDescriptionType & name)
 {
 
   /** 1) Try to create the component from the already installed database. */
-  if (const PtrToCreator creator = GetComponentDatabase().GetCreator(name, m_DBIndex))
+  if (const PtrToCreator creator = GetComponentDatabase(m_Logger).GetCreator(name, m_DBIndex, m_Logger))
   {
     if (const ObjectPointer component = creator())
     {
@@ -257,9 +268,9 @@ MainBase::CreateComponent(const ComponentDescriptionType & name)
   /** 2) Not found: try to lazy-load a plugin that may provide this component,
    *     and retry exactly once.
    */
-  if (TryLoadComponentPlugin(name))
+  if (TryLoadComponentPlugin(name, m_Logger))
   {
-    if (const PtrToCreator creator = GetComponentDatabase().GetCreator(name, m_DBIndex))
+    if (const PtrToCreator creator = GetComponentDatabase(m_Logger).GetCreator(name, m_DBIndex, m_Logger))
     {
       if (const ObjectPointer component = creator())
       {
@@ -301,7 +312,7 @@ MainBase::CreateComponents(const std::string &              key,
   {
     if (mandatoryComponent)
     {
-      log::error(std::ostringstream{} << "ERROR: the following component has not been specified: " << key);
+      this->GetLogger().error(std::ostringstream{} << "ERROR: the following component has not been specified: " << key);
       errorcode = 1;
       return objectContainer;
     }
@@ -320,8 +331,9 @@ MainBase::CreateComponents(const std::string &              key,
   }
   catch (const itk::ExceptionObject & excp)
   {
-    log::error(std::ostringstream{} << "ERROR: error occurred while creating " << key << " " << componentnr << ".\n"
-                                    << excp);
+    this->GetLogger().error(std::ostringstream{} << "ERROR: error occurred while creating " << key << " " << componentnr
+                                                 << ".\n"
+                                                 << excp);
     errorcode = 1;
     return objectContainer;
   }
@@ -339,8 +351,9 @@ MainBase::CreateComponents(const std::string &              key,
       }
       catch (const itk::ExceptionObject & excp)
       {
-        log::error(std::ostringstream{} << "ERROR: error occurred while creating " << key << " " << componentnr << ".\n"
-                                        << excp);
+        this->GetLogger().error(std::ostringstream{} << "ERROR: error occurred while creating " << key << " "
+                                                     << componentnr << ".\n"
+                                                     << excp);
         errorcode = 1;
         return objectContainer;
       }
@@ -393,7 +406,8 @@ MainBase::SetProcessPriority() const
   }
   else if (!processPriority.empty())
   {
-    log::warn("Unsupported -priority value. Specify one of <high, abovenormal, normal, belownormal, idle, ''>.");
+    this->GetLogger().warn(
+      "Unsupported -priority value. Specify one of <high, abovenormal, normal, belownormal, idle, ''>.");
   }
 
 } // end SetProcessPriority()

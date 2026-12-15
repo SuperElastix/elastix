@@ -64,16 +64,16 @@ TransformBase<TElastix>::BeforeAllBase()
   const Configuration & configuration = itk::Deref(Superclass::GetConfiguration());
 
   /** Check Command line options and print them to the logfile. */
-  log::info("Command line options from TransformBase:");
+  this->GetLogger().info("Command line options from TransformBase:");
 
   /** Check for appearance of "-t0". */
   if (const std::string commandLineArgument = configuration.GetCommandLineArgument("-t0"); commandLineArgument.empty())
   {
-    log::info("-t0       unspecified, so no initial transform used");
+    this->GetLogger().info("-t0       unspecified, so no initial transform used");
   }
   else
   {
-    log::info("-t0       " + commandLineArgument);
+    this->GetLogger().info("-t0       " + commandLineArgument);
   }
 
   /** Return a value. */
@@ -96,40 +96,40 @@ TransformBase<TElastix>::BeforeAllTransformix()
   if (const std::string commandLineArgument = configuration.GetCommandLineArgument("-ipp");
       !commandLineArgument.empty())
   {
-    log::info("-ipp      " + commandLineArgument);
+    this->GetLogger().info("-ipp      " + commandLineArgument);
     // Deprecated since elastix 4.3
-    log::warn("WARNING: \"-ipp\" is deprecated, use \"-def\" instead!");
+    this->GetLogger().warn("WARNING: \"-ipp\" is deprecated, use \"-def\" instead!");
   }
 
   /** Check for appearance of "-def". */
   if (const std::string commandLineArgument = configuration.GetCommandLineArgument("-def"); commandLineArgument.empty())
   {
-    log::info("-def      unspecified, so no input points transformed");
+    this->GetLogger().info("-def      unspecified, so no input points transformed");
   }
   else
   {
-    log::info("-def      " + commandLineArgument);
+    this->GetLogger().info("-def      " + commandLineArgument);
   }
 
   /** Check for appearance of "-jac". */
   if (const std::string commandLineArgument = configuration.GetCommandLineArgument("-jac"); commandLineArgument.empty())
   {
-    log::info("-jac      unspecified, so no det(dT/dx) computed");
+    this->GetLogger().info("-jac      unspecified, so no det(dT/dx) computed");
   }
   else
   {
-    log::info("-jac      " + commandLineArgument);
+    this->GetLogger().info("-jac      " + commandLineArgument);
   }
 
   /** Check for appearance of "-jacmat". */
   if (const std::string commandLineArgument = configuration.GetCommandLineArgument("-jacmat");
       commandLineArgument.empty())
   {
-    log::info("-jacmat   unspecified, so no dT/dx computed");
+    this->GetLogger().info("-jacmat   unspecified, so no dT/dx computed");
   }
   else
   {
-    log::info("-jacmat   " + commandLineArgument);
+    this->GetLogger().info("-jacmat   " + commandLineArgument);
   }
 
   /** Return a value. */
@@ -363,8 +363,9 @@ TransformBase<TElastix>::ReadFromFile()
 
     if (!initialTransformParametersFileName.empty())
     {
-      log::warn("WARNING: The parameter name \"InitialTransformParametersFileName\" is deprecated. Please use "
-                "\"InitialTransformParameterFileName\" (without letter 's') instead.");
+      this->GetLogger().warn(
+        "WARNING: The parameter name \"InitialTransformParametersFileName\" is deprecated. Please use "
+        "\"InitialTransformParameterFileName\" (without letter 's') instead.");
     }
 
     // Prefer the value from the current parameter name, otherwise use the old parameter name.
@@ -448,6 +449,7 @@ TransformBase<TElastix>::ReadInitialTransformFromFile(const std::string & transf
   /** Create a new configuration, which will be initialized with
    * the transformParameterFileName. */
   const auto configurationInitialTransform = Configuration::New();
+  configurationInitialTransform->SetLogger(this->GetLogger());
 
   if (!configurationInitialTransform->InitializeWithInitialTransform(transformParameterFileName))
   {
@@ -474,7 +476,8 @@ TransformBase<TElastix>::ReadInitialTransformFromConfiguration(
 
   /** Create an InitialTransform. */
   if (const ComponentDatabase::PtrToCreator testcreator =
-        ElastixMain::GetComponentDatabase().GetCreator(initialTransformName, this->m_Elastix->GetDBIndex()))
+        ElastixMain::GetComponentDatabase(this->GetLogger())
+          .GetCreator(initialTransformName, this->m_Elastix->GetDBIndex(), this->GetLogger()))
   {
     const itk::Object::Pointer initialTransform = testcreator();
 
@@ -531,7 +534,8 @@ TransformBase<TElastix>::WriteToFile(std::ostream & transformationParameterInfo,
       const itk::TransformBase::ConstPointer itkTransform =
         TransformIO::ConvertToSingleItkTransform(*firstSingleTransform);
 
-      TransformIO::Write((itkTransform == nullptr) ? *firstSingleTransform : *itkTransform, transformFileName);
+      TransformIO::Write(
+        (itkTransform == nullptr) ? *firstSingleTransform : *itkTransform, transformFileName, this->GetLogger());
 
       parameterMap.erase("TransformParameters");
       parameterMap["Transform"] = { "File" };
@@ -548,15 +552,17 @@ TransformBase<TElastix>::WriteToFile(std::ostream & transformationParameterInfo,
 
     if (compositeTransform == nullptr)
     {
-      log::error(std::ostringstream{}
-                 << "Failed to convert a combination of transform to an ITK CompositeTransform. Please check "
-                    "that the combination does use composition");
+      this->GetLogger().error(
+        std::ostringstream{}
+        << "Failed to convert a combination of transform to an ITK CompositeTransform. Please check "
+           "that the combination does use composition");
     }
     else
     {
       TransformIO::Write(*compositeTransform,
                          std::string(m_TransformParameterFileName, 0, m_TransformParameterFileName.rfind('.')) +
-                           "-Composite." + itkTransformOutputFileNameExtension);
+                           "-Composite." + itkTransformOutputFileNameExtension,
+                         this->GetLogger());
     }
   }
 
@@ -678,24 +684,24 @@ TransformBase<TElastix>::TransformPoints() const
   {
     if (itksys::SystemTools::StringEndsWith(def, ".vtk") || itksys::SystemTools::StringEndsWith(def, ".VTK"))
     {
-      log::info("  The transform is evaluated on some points, specified in a VTK input point file.");
+      this->GetLogger().info("  The transform is evaluated on some points, specified in a VTK input point file.");
       this->TransformPointsSomePointsVTK(def);
     }
     else
     {
-      log::info("  The transform is evaluated on some points, specified in the input point file.");
+      this->GetLogger().info("  The transform is evaluated on some points, specified in the input point file.");
       this->TransformPointsSomePoints(def);
     }
   }
   else if (def == "all")
   {
-    log::info("  The transform is evaluated on all points. The result is a deformation field.");
+    this->GetLogger().info("  The transform is evaluated on all points. The result is a deformation field.");
     this->TransformPointsAllPoints();
   }
   else
   {
     // just a message
-    log::info("  The command-line option \"-def\" is not used, so no points are transformed");
+    this->GetLogger().info("  The command-line option \"-def\" is not used, so no points are transformed");
   }
 
 } // end TransformPoints()
@@ -737,27 +743,27 @@ TransformBase<TElastix>::TransformPointsSomePoints(const std::string & filename)
   ippReader->SetFileName(filename);
 
   /** Read the input points. */
-  log::info(std::ostringstream{} << "  Reading input point file: " << filename);
+  this->GetLogger().info(std::ostringstream{} << "  Reading input point file: " << filename);
   try
   {
     ippReader->Update();
   }
   catch (const itk::ExceptionObject & err)
   {
-    log::error(std::ostringstream{} << "  Error while opening input point file.\n" << err);
+    this->GetLogger().error(std::ostringstream{} << "  Error while opening input point file.\n" << err);
   }
 
   /** Some user-feedback. */
   if (ippReader->GetPointsAreIndices())
   {
-    log::info("  Input points are specified as image indices.");
+    this->GetLogger().info("  Input points are specified as image indices.");
   }
   else
   {
-    log::info("  Input points are specified in world coordinates.");
+    this->GetLogger().info("  Input points are specified in world coordinates.");
   }
   const unsigned int nrofpoints = ippReader->GetNumberOfPoints();
-  log::info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
+  this->GetLogger().info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
 
   /** Get the set of input points. */
   typename PointSetType::Pointer inputPointSet = ippReader->GetOutput();
@@ -822,7 +828,7 @@ TransformBase<TElastix>::TransformPointsSomePoints(const std::string & filename)
   }
 
   /** Apply the transform. */
-  log::info("  The input points are transformed.");
+  this->GetLogger().info("  The input points are transformed.");
   for (unsigned int j = 0; j < nrofpoints; ++j)
   {
     /** Call TransformPoint. */
@@ -859,7 +865,7 @@ TransformBase<TElastix>::TransformPointsSomePoints(const std::string & filename)
     const std::string outputPointsFileName = outputDirectoryPath + "outputpoints.txt";
     std::ofstream     outputPointsFile(outputPointsFileName);
     outputPointsFile << std::showpoint << std::fixed;
-    log::info(std::ostringstream{} << "  The transformed points are saved in: " << outputPointsFileName);
+    this->GetLogger().info(std::ostringstream{} << "  The transformed points are saved in: " << outputPointsFileName);
 
     const auto writeToFile = [&outputPointsFile](const auto & rangeOfElements) {
       for (const auto element : rangeOfElements)
@@ -925,7 +931,7 @@ TransformBase<TElastix>::TransformPointsSomePointsVTK(const std::string & filena
 {
 #ifdef ELX_NO_FILESYSTEM_ACCESS
   const std::string message = "File IO not supported in WebAssembly builds.";
-  log::error(message);
+  this->GetLogger().error(message);
   itkExceptionMacro(<< message);
 #else
   const itk::CommonEnums::IOComponent pointComponentType = [&filename] {
@@ -950,25 +956,25 @@ TransformBase<TElastix>::TransformPointsSomePointsVTK(const std::string & filena
     /** Read the input points. */
     const auto meshReader = itk::MeshFileReader<MeshType>::New();
     meshReader->SetFileName(filename);
-    log::info(std::ostringstream{} << "  Reading input point file: " << filename);
+    this->GetLogger().info(std::ostringstream{} << "  Reading input point file: " << filename);
     try
     {
       meshReader->Update();
     }
     catch (const itk::ExceptionObject & err)
     {
-      log::error(std::ostringstream{} << "  Error while opening input point file.\n" << err);
+      this->GetLogger().error(std::ostringstream{} << "  Error while opening input point file.\n" << err);
     }
 
     const auto & inputMesh = *(meshReader->GetOutput());
 
     /** Some user-feedback. */
-    log::info("  Input points are specified in world coordinates.");
+    this->GetLogger().info("  Input points are specified in world coordinates.");
     const unsigned long nrofpoints = inputMesh.GetNumberOfPoints();
-    log::info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
+    this->GetLogger().info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
 
     /** Apply the transform. */
-    log::info("  The input points are transformed.");
+    this->GetLogger().info("  The input points are transformed.");
 
     typename MeshType::ConstPointer outputMesh;
 
@@ -978,7 +984,7 @@ TransformBase<TElastix>::TransformPointsSomePointsVTK(const std::string & filena
     }
     catch (const itk::ExceptionObject & err)
     {
-      log::error(std::ostringstream{} << "  Error while transforming points.\n" << err);
+      this->GetLogger().error(std::ostringstream{} << "  Error while transforming points.\n" << err);
     }
 
     const Configuration & configuration = itk::Deref(Superclass::GetConfiguration());
@@ -988,7 +994,7 @@ TransformBase<TElastix>::TransformPointsSomePointsVTK(const std::string & filena
     {
       /** Create filename and file stream. */
       const std::string outputPointsFileName = configuration.GetCommandLineArgument("-out") + "outputpoints.vtk";
-      log::info(std::ostringstream{} << "  The transformed points are saved in: " << outputPointsFileName);
+      this->GetLogger().info(std::ostringstream{} << "  The transformed points are saved in: " << outputPointsFileName);
 
       try
       {
@@ -1005,7 +1011,7 @@ TransformBase<TElastix>::TransformPointsSomePointsVTK(const std::string & filena
       }
       catch (const itk::ExceptionObject & err)
       {
-        log::error(std::ostringstream{} << "  Error while saving points.\n" << err);
+        this->GetLogger().error(std::ostringstream{} << "  Error while saving points.\n" << err);
       }
     }
   };
@@ -1125,7 +1131,7 @@ TransformBase<TElastix>::WriteDeformationFieldImage(
   makeFileName << configuration.GetCommandLineArgument("-out") << "deformationField." << resultImageFormat;
 
   /** Write outputImage to disk. */
-  log::info("  Computing and writing the deformation field ...");
+  this->GetLogger().info("  Computing and writing the deformation field ...");
   try
   {
     itk::WriteImage(deformationfield, makeFileName.str());
@@ -1192,14 +1198,15 @@ TransformBase<TElastix>::ComputeAndWriteSpatialJacobianDeterminantImage() const
   std::string jac = configuration.GetCommandLineArgument("-jac");
   if (jac.empty())
   {
-    log::info("  The command-line option \"-jac\" is not used, so no det(dT/dx) computed.");
+    this->GetLogger().info("  The command-line option \"-jac\" is not used, so no det(dT/dx) computed.");
     return;
   }
   else if (jac != "all")
   {
-    log::info(std::ostringstream{} << "  WARNING: The command-line option \"-jac\" should be used as \"-jac all\",\n"
-                                   << "    but is specified as \"-jac " << jac << "\"\n"
-                                   << "    Therefore det(dT/dx) is not computed.");
+    this->GetLogger().info(std::ostringstream{}
+                           << "  WARNING: The command-line option \"-jac\" should be used as \"-jac all\",\n"
+                           << "    but is specified as \"-jac " << jac << "\"\n"
+                           << "    Therefore det(dT/dx) is not computed.");
     return;
   }
 
@@ -1221,7 +1228,7 @@ TransformBase<TElastix>::ComputeAndWriteSpatialJacobianDeterminantImage() const
     makeFileName << outputDirectoryPath << "spatialJacobian." << resultImageFormat;
 
     /** Write outputImage to disk. */
-    log::info("  Computing and writing the spatial Jacobian determinant...");
+    this->GetLogger().info("  Computing and writing the spatial Jacobian determinant...");
     try
     {
       itk::WriteImage(infoChanger->GetOutput(), makeFileName.str());
@@ -1258,7 +1265,7 @@ TransformBase<TElastix>::ComputeAndWriteSpatialJacobianMatrixImage() const
   std::string jac = configuration.GetCommandLineArgument("-jacmat");
   if (jac != "all")
   {
-    log::info("  The command-line option \"-jacmat\" is not used, so no dT/dx computed.");
+    this->GetLogger().info("  The command-line option \"-jacmat\" is not used, so no dT/dx computed.");
     return;
   }
 
@@ -1331,7 +1338,7 @@ TransformBase<TElastix>::ComputeAndWriteSpatialJacobianMatrixImage() const
     }
 
     /** Do the writing. */
-    log::info("  Computing and writing the spatial Jacobian...");
+    this->GetLogger().info("  Computing and writing the spatial Jacobian...");
     try
     {
       jacWriter->Update();
@@ -1486,7 +1493,8 @@ TransformBase<TElastix>::AutomaticScalesEstimationStackTransform(const unsigned 
   /** Set size of last dimension to 0. */
   size[FixedImageDimension - 1] = 0;
 
-  log::info(std::ostringstream{} << "start region for scales: " << start << '\n' << "size region for scales: " << size);
+  this->GetLogger().info(std::ostringstream{} << "start region for scales: " << start << '\n'
+                                              << "size region for scales: " << size);
 
   FixedImageRegionType desiredRegion;
   desiredRegion.SetSize(size);

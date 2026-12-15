@@ -26,113 +26,110 @@
 
 namespace elastix
 {
-namespace
-{
 
-class logger
+class log::shared_data
 {
 public:
-  void
-  set(const std::string & log_filename,
-      const bool          do_log_to_file,
-      const bool          do_log_to_stdout,
-      const log::level    log_level)
-  {
-    m_data = { log_filename, do_log_to_file, do_log_to_stdout, log_level };
-  }
+  shared_data(const std::string & log_filename,
+              const bool          do_log_to_file,
+              const bool          do_log_to_stdout,
+              const log::level    log_level)
+    : m_log_filename(log_filename)
+    , m_is_logging_to_file(do_log_to_file)
+    , m_is_logging_to_stdout(do_log_to_stdout)
+    , m_level(log_level)
+  {}
 
   void
   reset()
   {
-    m_data = {};
+    const std::lock_guard<std::mutex> lock(m_mutex);
+
+    m_log_filename.clear();
+    m_is_logging_to_file = false;
+    m_is_logging_to_stdout = false;
+    m_level = {};
+    m_file_stream = {};
   }
 
+  // Passes the message to the enabled outputs, when the level of the message is at least the log level of the logger.
   void
-  to_file(const std::string & message)
+  to_enabled_outputs(const log::level message_level, const std::string & message)
   {
-    const std::lock_guard<std::mutex> lock(m_file_mutex);
+    const std::lock_guard<std::mutex> lock(m_mutex);
 
-    if (!m_data.log_filename.empty())
+    if (m_level <= message_level)
     {
-      if (!m_data.file_stream.is_open())
+      if (m_is_logging_to_stdout)
       {
-        m_data.file_stream.open(m_data.log_filename);
+        to_stdout(message);
       }
-      m_data.file_stream << message << std::endl;
+      if (m_is_logging_to_file)
+      {
+        to_file(message);
+      }
     }
   }
 
-
   void
-  to_stdout(const std::string & message)
+  info_to_log_file(const std::string & message)
   {
-    const std::lock_guard<std::mutex> lock(m_stdout_mutex);
-    std::cout << message << std::endl;
-  }
+    const std::lock_guard<std::mutex> lock(m_mutex);
 
-  void
-  to_enabled_outputs(const std::string & message)
-  {
-    if (m_data.is_logging_to_stdout)
-    {
-      to_stdout(message);
-    }
-    if (m_data.is_logging_to_file)
+    if (m_is_logging_to_file && (m_level == log::level::info))
     {
       to_file(message);
     }
   }
 
-  auto
-  get_log_level() const
+  void
+  info_to_stdout(const std::string & message)
   {
-    return m_data.level;
-  }
+    const std::lock_guard<std::mutex> lock(m_mutex);
 
-  auto
-  is_logging_to_file() const
-  {
-    return m_data.is_logging_to_file;
+    if (m_is_logging_to_stdout && (m_level == log::level::info))
+    {
+      to_stdout(message);
+    }
   }
-
-  auto
-  is_logging_to_stdout() const
-  {
-    return m_data.is_logging_to_stdout;
-  }
-
-  auto
-  is_logging_to_any_output() const
-  {
-    return m_data.is_logging_to_file || m_data.is_logging_to_stdout;
-  }
-
 
 private:
-  // All data other than the mutexes.
-  struct data
+  // Note: m_mutex must be locked by the caller.
+  void
+  to_file(const std::string & message)
   {
-    std::string   log_filename{};
-    bool          is_logging_to_file{};
-    bool          is_logging_to_stdout{};
-    log::level    level{};
-    std::ofstream file_stream{};
-  };
+    if (!m_log_filename.empty())
+    {
+      if (!m_file_stream.is_open())
+      {
+        m_file_stream.open(m_log_filename);
+      }
+      m_file_stream << message << std::endl;
+    }
+  }
 
-  data m_data{};
+  static void
+  to_stdout(const std::string & message)
+  {
+    // The standard output is shared by all loggers of the process.
+    static std::mutex                 stdout_mutex{};
+    const std::lock_guard<std::mutex> lock(stdout_mutex);
+    std::cout << message << std::endl;
+  }
 
-  std::mutex m_file_mutex{};
-  std::mutex m_stdout_mutex{};
+  std::string   m_log_filename{};
+  bool          m_is_logging_to_file{};
+  bool          m_is_logging_to_stdout{};
+  log::level    m_level{};
+  std::ofstream m_file_stream{};
+
+  // Protects all other data members.
+  std::mutex m_mutex{};
 };
 
 
-auto &
-get_logger()
+namespace
 {
-  static logger static_logger{};
-
-  return static_logger;
-}
 
 std::string
 get_string_from_stream(const std::ostream & stream)
@@ -144,45 +141,20 @@ get_string_from_stream(const std::ostream & stream)
     return outputstringstream->str();
   }
   assert(!"Failed to convert std::ostream pointer to std::ostringstream pointer!");
-  log::error("Failed to convert std::ostream pointer to std::ostringstream pointer");
-  return {};
-}
-
-
-void
-setup_implementation(const std::string & log_filename,
-                     const bool          do_log_to_file,
-                     const bool          do_log_to_stdout,
-                     const log::level    log_level)
-{
-  get_logger().set(log_filename, do_log_to_file, do_log_to_stdout, log_level);
-}
-
-template <log::level log_level>
-void
-log_to_multi_logger(const std::string & message)
-{
-  auto & logger = get_logger();
-
-  if (logger.is_logging_to_any_output() && (logger.get_log_level() <= log_level))
-  {
-    logger.to_enabled_outputs(message);
-  }
-}
-
-template <log::level log_level>
-void
-log_to_multi_logger(const std::ostream & stream)
-{
-  auto & logger = get_logger();
-
-  if (logger.is_logging_to_any_output() && (logger.get_log_level() <= log_level))
-  {
-    logger.to_enabled_outputs(get_string_from_stream(stream));
-  }
+  return "Failed to convert std::ostream pointer to std::ostringstream pointer";
 }
 
 } // namespace
+
+
+log::log() = default;
+
+log::log(const std::string & log_filename,
+         const bool          do_log_to_file,
+         const bool          do_log_to_stdout,
+         const log::level    log_level)
+  : m_data(std::make_shared<shared_data>(log_filename, do_log_to_file, do_log_to_stdout, log_level))
+{}
 
 
 bool
@@ -193,7 +165,7 @@ log::setup(const std::string & log_filename,
 {
   try
   {
-    setup_implementation(log_filename, do_log_to_file, do_log_to_stdout, log_level);
+    m_data = std::make_shared<shared_data>(log_filename, do_log_to_file, do_log_to_stdout, log_level);
     return true;
   }
   catch (const std::exception &)
@@ -203,86 +175,108 @@ log::setup(const std::string & log_filename,
 }
 
 
-log::guard::guard() = default;
-
-log::guard::guard(const std::string & log_filename,
-                  const bool          do_log_to_file,
-                  const bool          do_log_to_stdout,
-                  const log::level    log_level)
-{
-  setup_implementation(log_filename, do_log_to_file, do_log_to_stdout, log_level);
-}
-
-log::guard::~guard() { get_logger().reset(); }
-
-
 void
-log::info(const std::string & message)
+log::reset()
 {
-  log_to_multi_logger<log::level::info>(message);
-}
-
-void
-log::warn(const std::string & message)
-{
-  log_to_multi_logger<log::level::warn>(message);
-}
-
-void
-log::error(const std::string & message)
-{
-  log_to_multi_logger<log::level::err>(message);
-}
-
-
-void
-log::info(const std::ostream & stream)
-{
-  log_to_multi_logger<log::level::info>(stream);
-}
-
-void
-log::warn(const std::ostream & stream)
-{
-  log_to_multi_logger<log::level::warn>(stream);
-}
-
-void
-log::error(const std::ostream & stream)
-{
-  log_to_multi_logger<log::level::err>(stream);
-}
-
-void
-log::info_to_log_file(const std::string & message)
-{
-  auto & logger = get_logger();
-
-  if (logger.is_logging_to_file() && (logger.get_log_level() == level::info))
+  if (m_data)
   {
-    logger.to_file(message);
+    m_data->reset();
+  }
+}
+
+
+log::guard::guard(const log & logger)
+  : m_data(logger.m_data)
+{}
+
+log::guard::~guard()
+{
+  if (m_data)
+  {
+    m_data->reset();
+  }
+}
+
+
+void
+log::info(const std::string & message) const
+{
+  if (m_data)
+  {
+    m_data->to_enabled_outputs(level::info, message);
   }
 }
 
 void
-log::info_to_log_file(const std::ostream & stream)
+log::warn(const std::string & message) const
 {
-  auto & logger = get_logger();
-
-  if (logger.is_logging_to_file() && (logger.get_log_level() == level::info))
+  if (m_data)
   {
-    logger.to_file(get_string_from_stream(stream));
+    m_data->to_enabled_outputs(level::warn, message);
   }
 }
 
 void
-log::info_to_stdout(const std::string & message)
+log::error(const std::string & message) const
 {
-  auto & logger = get_logger();
-
-  if (logger.is_logging_to_stdout() && (logger.get_log_level() == level::info))
+  if (m_data)
   {
-    logger.to_stdout(message);
+    m_data->to_enabled_outputs(level::err, message);
+  }
+}
+
+
+void
+log::info(const std::ostream & stream) const
+{
+  if (m_data)
+  {
+    m_data->to_enabled_outputs(level::info, get_string_from_stream(stream));
+  }
+}
+
+void
+log::warn(const std::ostream & stream) const
+{
+  if (m_data)
+  {
+    m_data->to_enabled_outputs(level::warn, get_string_from_stream(stream));
+  }
+}
+
+void
+log::error(const std::ostream & stream) const
+{
+  if (m_data)
+  {
+    m_data->to_enabled_outputs(level::err, get_string_from_stream(stream));
+  }
+}
+
+void
+log::info_to_log_file(const std::string & message) const
+{
+  if (m_data)
+  {
+    m_data->info_to_log_file(message);
+  }
+}
+
+void
+log::info_to_log_file(const std::ostream & stream) const
+{
+  if (m_data)
+  {
+    m_data->info_to_log_file(get_string_from_stream(stream));
+  }
+}
+
+void
+log::info_to_stdout(const std::string & message) const
+{
+  if (m_data)
+  {
+    m_data->info_to_stdout(message);
   }
 }
 

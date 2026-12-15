@@ -111,19 +111,20 @@ ResamplerBase<TElastix>::AfterEachResolutionBase()
     timer.Start();
 
     /** Apply the final transform, and save the result. */
-    log::info("Applying transform this resolution ...");
+    this->GetLogger().info("Applying transform this resolution ...");
     try
     {
       this->ResampleAndWriteResultImage(makeFileName.str(), true);
     }
     catch (const itk::ExceptionObject & excp)
     {
-      log::error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
+      this->GetLogger().error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
     }
 
     /** Print the elapsed time for the resampling. */
     timer.Stop();
-    log::info(std::ostringstream{} << "  Applying transform took " << Conversion::SecondsToDHMS(timer.GetMean(), 2));
+    this->GetLogger().info(std::ostringstream{} << "  Applying transform took "
+                                                << Conversion::SecondsToDHMS(timer.GetMean(), 2));
 
   } // end if
 
@@ -173,7 +174,7 @@ ResamplerBase<TElastix>::AfterEachIterationBase()
     }
     catch (const itk::ExceptionObject & excp)
     {
-      log::error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
+      this->GetLogger().error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
     }
 
   } // end if
@@ -244,27 +245,28 @@ ResamplerBase<TElastix>::AfterRegistrationBase()
       /** Apply the final transform, and save the result,
        * by calling ResampleAndWriteResultImage.
        */
-      log::info("\nApplying final transform ...");
+      this->GetLogger().info("\nApplying final transform ...");
       try
       {
         this->ResampleAndWriteResultImage(makeFileName.str(), true);
       }
       catch (const itk::ExceptionObject & excp)
       {
-        log::error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
+        this->GetLogger().error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
       }
 
       /** Print the elapsed time for the resampling. */
       timer.Stop();
-      log::info(std::ostringstream{} << "  Applying final transform took "
-                                     << Conversion::SecondsToDHMS(timer.GetMean(), 2));
+      this->GetLogger().info(std::ostringstream{} << "  Applying final transform took "
+                                                  << Conversion::SecondsToDHMS(timer.GetMean(), 2));
     }
   }
   else
   {
     /** Do not apply the final transform. */
-    log::info(std::ostringstream{} << '\n'
-                                   << "Skipping applying final transform, no resulting output image generated.");
+    this->GetLogger().info(std::ostringstream{}
+                           << '\n'
+                           << "Skipping applying final transform, no resulting output image generated.");
   } // end if
 
 } // end AfterRegistrationBase()
@@ -395,7 +397,7 @@ ResamplerBase<TElastix>::WriteResultImage(OutputImageType *   image,
   /** Do the writing. */
   if (showProgress)
   {
-    log::info_to_stdout("  Writing image ...");
+    this->GetLogger().info_to_stdout("  Writing image ...");
   }
 #ifndef ELX_NO_FILESYSTEM_ACCESS
   try
@@ -620,7 +622,7 @@ ResamplerBase<TElastix>::ReadFromFile()
   }
   if (sum > 0)
   {
-    log::error("ERROR: One or more image sizes are 0 or unspecified!");
+    this->GetLogger().error("ERROR: One or more image sizes are 0 or unspecified!");
     /** \todo quit program nicely. */
   }
 

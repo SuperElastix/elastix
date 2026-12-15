@@ -378,6 +378,19 @@ public:
   size_t
   GetNumberOfTransformConfigurations() const;
 
+  /** Set/Get the logger of this registration (or transformation). */
+  void
+  SetLogger(const log & logger)
+  {
+    m_Logger = logger;
+  }
+
+  const log &
+  GetLogger() const
+  {
+    return m_Logger;
+  }
+
   IterationInfo &
   GetIterationInfo()
   {
@@ -502,6 +515,8 @@ private:
   std::vector<Configuration::ConstPointer> m_TransformConfigurations;
 
   IterationInfo m_IterationInfo;
+
+  log m_Logger{};
 
   /** The component containers. These containers contain
    * SmartPointer's to itk::Object.

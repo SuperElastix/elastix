@@ -41,15 +41,15 @@ VarianceOverLastDimensionMetric<TElastix>::Initialize()
 
   if (configuration.HasParameter("SubtractMean"))
   {
-    log::warn(std::string("WARNING: From elastix version 5.2, the ") + elxGetClassNameStatic() +
-              " parameter `SubtractMean` (default \"false\") is "
-              "replaced with `UseZeroAverageDisplacementConstraint` "
-              "(default \"true\").");
+    this->GetLogger().warn(std::string("WARNING: From elastix version 5.2, the ") + elxGetClassNameStatic() +
+                           " parameter `SubtractMean` (default \"false\") is "
+                           "replaced with `UseZeroAverageDisplacementConstraint` "
+                           "(default \"true\").");
   }
 
   timer.Stop();
-  log::info(std::ostringstream{} << "Initialization of VarianceOverLastDimensionMetric metric took: "
-                                 << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{} << "Initialization of VarianceOverLastDimensionMetric metric took: "
+                                              << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
 
 } // end Initialize()
 
