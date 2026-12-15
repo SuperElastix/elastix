@@ -104,7 +104,7 @@ ComponentLoader::~ComponentLoader() = default;
  */
 
 int
-ComponentLoader::LoadComponents()
+ComponentLoader::LoadComponents(const log & logger)
 {
 #ifndef ELX_NO_FILESYSTEM_ACCESS
   {
@@ -122,22 +122,22 @@ ComponentLoader::LoadComponents()
   {
     if (const int installReturnCode{ InstallSupportedImageTypes(m_ComponentDatabase) }; installReturnCode != 0)
     {
-      log::error("ERROR: ImageTypeSupport installation failed. ");
+      logger.error("ERROR: ImageTypeSupport installation failed. ");
       return installReturnCode;
     }
     m_ImageTypeSupportInstalled = true;
   } // end if !ImageTypeSupportInstalled
 
-  log::info("Installing all components.");
+  logger.info("Installing all components.");
 
   /** Fill the component database */
   if (const int installReturnCode{ InstallAllComponents(m_ComponentDatabase) }; installReturnCode != 0)
   {
-    log::error("ERROR: Installing of at least one of components failed.");
+    logger.error("ERROR: Installing of at least one of components failed.");
     return installReturnCode;
   }
 
-  log::info("InstallingComponents was successful.\n");
+  logger.info("InstallingComponents was successful.\n");
 
   return 0;
 

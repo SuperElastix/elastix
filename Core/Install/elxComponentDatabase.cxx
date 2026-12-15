@@ -24,6 +24,8 @@
 #include "elxComponentDatabase.h"
 #include "elxlog.h"
 
+#include <iostream> // For cerr.
+
 namespace elastix
 {
 /**
@@ -41,8 +43,9 @@ ComponentDatabase::SetCreator(const ComponentDescriptionType & name, IndexType i
    */
   if (CreatorMap.count(key)) //==1
   {
-    log::error(std::ostringstream{} << "Error: \n"
-                                    << name << "(index " << i << ") - This component has already been installed!");
+    // The component database is shared by all registrations of the process, so this error is not reported to the logger
+    // of a specific registration.
+    std::cerr << "Error: \n" << name << "(index " << i << ") - This component has already been installed!" << std::endl;
     return 1;
   }
   else
@@ -73,10 +76,12 @@ ComponentDatabase::SetIndex(const PixelTypeDescriptionType & fixedPixelType,
   /** Insert the key+index in the map, if it hadn't been done before yet.*/
   if (IndexMap.count(key)) //==1
   {
-    log::error(std::ostringstream{} << "Error:\n"
-                                    << "FixedImageType: " << fixedDimension << "D " << fixedPixelType << '\n'
-                                    << "MovingImageType: " << movingDimension << "D " << movingPixelType << '\n'
-                                    << "Elastix already supports this combination of ImageTypes!");
+    // The component database is shared by all registrations of the process, so this error is not reported to the logger
+    // of a specific registration.
+    std::cerr << "Error:\n"
+              << "FixedImageType: " << fixedDimension << "D " << fixedPixelType << '\n'
+              << "MovingImageType: " << movingDimension << "D " << movingPixelType << '\n'
+              << "Elastix already supports this combination of ImageTypes!" << std::endl;
     return 1;
   }
   else
@@ -93,7 +98,7 @@ ComponentDatabase::SetIndex(const PixelTypeDescriptionType & fixedPixelType,
  */
 
 ComponentDatabase::PtrToCreator
-ComponentDatabase::GetCreator(const ComponentDescriptionType & name, IndexType i) const
+ComponentDatabase::GetCreator(const ComponentDescriptionType & name, IndexType i, const log & logger) const
 {
   /** Make a key with the input arguments */
   CreatorMapKeyType key(name, i);
@@ -105,7 +110,8 @@ ComponentDatabase::GetCreator(const ComponentDescriptionType & name, IndexType i
    */
   if (found == end(CreatorMap))
   {
-    log::error(std::ostringstream{} << "Error: \n" << name << "(index " << i << ") - This component is not installed!");
+    logger.error(std::ostringstream{} << "Error: \n"
+                                      << name << "(index " << i << ") - This component is not installed!");
     return nullptr;
   }
   else
@@ -124,7 +130,8 @@ ComponentDatabase::IndexType
 ComponentDatabase::GetIndex(const PixelTypeDescriptionType & fixedPixelType,
                             ImageDimensionType               fixedDimension,
                             const PixelTypeDescriptionType & movingPixelType,
-                            ImageDimensionType               movingDimension) const
+                            ImageDimensionType               movingDimension,
+                            const log &                      logger) const
 {
   /** Make a key with the input arguments */
   ImageTypeDescriptionType fixedImage(fixedPixelType, fixedDimension);
@@ -138,16 +145,16 @@ ComponentDatabase::GetIndex(const PixelTypeDescriptionType & fixedPixelType,
    */
   if (found == end(IndexMap))
   {
-    log::error(std::ostringstream{}
-               << "ERROR:\n"
-               << "  FixedImageType:  " << fixedDimension << "D " << fixedPixelType << '\n'
-               << "  MovingImageType: " << movingDimension << "D " << movingPixelType << '\n'
-               << "  elastix was not compiled with this combination of ImageTypes!\n"
-               << "  You have two options to solve this:\n"
-               << "  1. Add the combination to the CMake parameters ELASTIX_IMAGE_nD_PIXELTYPES and "
-                  "ELASTIX_IMAGE_DIMENSIONS, re-cmake and re-compile.\n"
-               << "  2. Change the parameters FixedInternalImagePixelType and/or MovingInternalImagePixelType "
-                  "in the elastix parameter file.\n");
+    logger.error(std::ostringstream{}
+                 << "ERROR:\n"
+                 << "  FixedImageType:  " << fixedDimension << "D " << fixedPixelType << '\n'
+                 << "  MovingImageType: " << movingDimension << "D " << movingPixelType << '\n'
+                 << "  elastix was not compiled with this combination of ImageTypes!\n"
+                 << "  You have two options to solve this:\n"
+                 << "  1. Add the combination to the CMake parameters ELASTIX_IMAGE_nD_PIXELTYPES and "
+                    "ELASTIX_IMAGE_DIMENSIONS, re-cmake and re-compile.\n"
+                 << "  2. Change the parameters FixedInternalImagePixelType and/or MovingInternalImagePixelType "
+                    "in the elastix parameter file.\n");
     return 0;
   }
   else

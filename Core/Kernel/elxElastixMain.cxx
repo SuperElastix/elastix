@@ -72,7 +72,7 @@ ElastixMain::Run()
   catch (const itk::ExceptionObject & excp)
   {
     /** We just print the exception and let the program quit. */
-    log::error(std::ostringstream{} << excp);
+    this->GetLogger().error(std::ostringstream{} << excp);
     errorCode = 1;
     return errorCode;
   }
@@ -94,7 +94,8 @@ ElastixMain::Run()
   if (!creatingContextSuccessful)
   {
     /** Report and disable the GPU by releasing the context. */
-    log::info(std::ostringstream{} << errorMessage << '\n' << "  OpenCL processing in elastix is disabled.\n");
+    this->GetLogger().info(std::ostringstream{} << errorMessage << '\n'
+                                                << "  OpenCL processing in elastix is disabled.\n");
 
     itk::OpenCLContext::Pointer context = itk::OpenCLContext::GetInstance();
     context->Release();
@@ -106,6 +107,7 @@ ElastixMain::Run()
   auto & elastixBase = this->GetElastixBase();
 
   /** Set some information in the ElastixBase. */
+  elastixBase.SetLogger(this->GetLogger());
   elastixBase.SetConfiguration(MainBase::GetConfiguration());
   elastixBase.SetTransformConfigurations(MainBase::m_TransformConfigurations);
   elastixBase.SetDBIndex(MainBase::m_DBIndex);
@@ -141,7 +143,7 @@ ElastixMain::Run()
   /** Check if all component could be created. */
   if (errorCode != 0)
   {
-    log::error("ERROR: One or more components could not be created.");
+    this->GetLogger().error("ERROR: One or more components could not be created.");
     return 1;
   }
 
@@ -173,20 +175,20 @@ ElastixMain::Run()
   catch (const itk::ExceptionObject & excp1)
   {
     /** We just print the itk::exception and let the program quit. */
-    log::error(std::ostringstream{} << excp1);
+    this->GetLogger().error(std::ostringstream{} << excp1);
     errorCode = 1;
   }
   catch (const std::exception & excp2)
   {
     /** We just print the std::exception and let the program quit. */
-    log::error(std::ostringstream{} << "std: " << excp2.what());
+    this->GetLogger().error(std::ostringstream{} << "std: " << excp2.what());
     errorCode = 1;
   }
   catch (...)
   {
     /** We don't know what happened and just print a general message. */
-    log::error(std::ostringstream{} << "ERROR: an unknown non-ITK, non-std exception was caught.\n"
-                                    << "Please report this to elastix@bigr.nl.");
+    this->GetLogger().error(std::ostringstream{} << "ERROR: an unknown non-ITK, non-std exception was caught.\n"
+                                                 << "Please report this to elastix@bigr.nl.");
     errorCode = 1;
   }
 
@@ -240,6 +242,7 @@ ElastixMain::RunWithInitialTransformParameterMaps(const ArgumentMapType &       
      * command line parameters entered by the user.
      */
     const auto configuration = Configuration::New();
+    configuration->SetLogger(this->GetLogger());
     configuration->InitializeWithParameterMap(argmap, initialTransformParameterMaps[i]);
     m_TransformConfigurations[i] = configuration;
   }
@@ -287,8 +290,8 @@ ElastixMain::InitDBIndex()
         /** Sanity check. */
         if (fixedImageFileName.empty())
         {
-          log::error(std::ostringstream{} << "ERROR: could not read fixed image.\n"
-                                          << "  both -f and -f0 are unspecified");
+          this->GetLogger().error(std::ostringstream{} << "ERROR: could not read fixed image.\n"
+                                                       << "  both -f and -f0 are unspecified");
           return 1;
         }
 
@@ -299,7 +302,7 @@ ElastixMain::InitDBIndex()
         }
         catch (const itk::ExceptionObject & err)
         {
-          log::error(std::ostringstream{} << "ERROR: could not read fixed image.\n" << err);
+          this->GetLogger().error(std::ostringstream{} << "ERROR: could not read fixed image.\n" << err);
           return 1;
         }
 
@@ -315,12 +318,13 @@ ElastixMain::InitDBIndex()
         {
           if (fixDimParameterFile != MainBase::m_FixedImageDimension)
           {
-            log::error(std::ostringstream{}
-                       << "ERROR: problem defining fixed image dimension.\n"
-                       << "  The parameter file says:     " << fixDimParameterFile << "\n"
-                       << "  The fixed image header says: " << MainBase::m_FixedImageDimension << "\n"
-                       << "  Note that from elastix 4.6 the parameter file definition \"FixedImageDimension\" "
-                          "is not needed anymore.\n  Please remove this entry from your parameter file.");
+            this->GetLogger()
+              .error(std::ostringstream{}
+                     << "ERROR: problem defining fixed image dimension.\n"
+                     << "  The parameter file says:     " << fixDimParameterFile << "\n"
+                     << "  The fixed image header says: " << MainBase::m_FixedImageDimension << "\n"
+                     << "  Note that from elastix 4.6 the parameter file definition \"FixedImageDimension\" "
+                        "is not needed anymore.\n  Please remove this entry from your parameter file.");
             return 1;
           }
         }
@@ -333,7 +337,7 @@ ElastixMain::InitDBIndex()
       /** Just a sanity check, probably not needed. */
       if (MainBase::m_FixedImageDimension == 0)
       {
-        log::error("ERROR: The FixedImageDimension is not given.");
+        this->GetLogger().error("ERROR: The FixedImageDimension is not given.");
         return 1;
       }
     }
@@ -361,8 +365,8 @@ ElastixMain::InitDBIndex()
         /** Sanity check. */
         if (movingImageFileName.empty())
         {
-          log::error(std::ostringstream{} << "ERROR: could not read moving image.\n"
-                                          << "  both -m and -m0 are unspecified");
+          this->GetLogger().error(std::ostringstream{} << "ERROR: could not read moving image.\n"
+                                                       << "  both -m and -m0 are unspecified");
           return 1;
         }
 
@@ -373,7 +377,7 @@ ElastixMain::InitDBIndex()
         }
         catch (const itk::ExceptionObject & err)
         {
-          log::error(std::ostringstream{} << "ERROR: could not read moving image.\n" << err);
+          this->GetLogger().error(std::ostringstream{} << "ERROR: could not read moving image.\n" << err);
           return 1;
         }
 
@@ -389,12 +393,13 @@ ElastixMain::InitDBIndex()
         {
           if (movDimParameterFile != MainBase::m_MovingImageDimension)
           {
-            log::error(std::ostringstream{}
-                       << "ERROR: problem defining moving image dimension.\n"
-                       << "  The parameter file says:      " << movDimParameterFile << "\n"
-                       << "  The moving image header says: " << MainBase::m_MovingImageDimension << "\n"
-                       << "  Note that from elastix 4.6 the parameter file definition \"MovingImageDimension\" "
-                          "is not needed anymore.\n  Please remove this entry from your parameter file.");
+            this->GetLogger()
+              .error(std::ostringstream{}
+                     << "ERROR: problem defining moving image dimension.\n"
+                     << "  The parameter file says:      " << movDimParameterFile << "\n"
+                     << "  The moving image header says: " << MainBase::m_MovingImageDimension << "\n"
+                     << "  Note that from elastix 4.6 the parameter file definition \"MovingImageDimension\" "
+                        "is not needed anymore.\n  Please remove this entry from your parameter file.");
             return 1;
           }
         }
@@ -407,26 +412,28 @@ ElastixMain::InitDBIndex()
       /** Just a sanity check, probably not needed. */
       if (MainBase::m_MovingImageDimension == 0)
       {
-        log::error("ERROR: The MovingImageDimension is not given.");
+        this->GetLogger().error("ERROR: The MovingImageDimension is not given.");
         return 1;
       }
     }
 
     /** Get the DBIndex from the ComponentDatabase. */
-    MainBase::m_DBIndex = GetComponentDatabase().GetIndex(MainBase::m_FixedImagePixelType,
-                                                          MainBase::m_FixedImageDimension,
-                                                          MainBase::m_MovingImagePixelType,
-                                                          MainBase::m_MovingImageDimension);
+    MainBase::m_DBIndex = GetComponentDatabase(this->GetLogger())
+                            .GetIndex(MainBase::m_FixedImagePixelType,
+                                      MainBase::m_FixedImageDimension,
+                                      MainBase::m_MovingImagePixelType,
+                                      MainBase::m_MovingImageDimension,
+                                      this->GetLogger());
     if (MainBase::m_DBIndex == 0)
     {
-      log::error("ERROR: Something went wrong in the ComponentDatabase");
+      this->GetLogger().error("ERROR: Something went wrong in the ComponentDatabase");
       return 1;
     }
 
   } // end if configuration.Initialized();
   else
   {
-    log::error("ERROR: The configuration object has not been initialized.");
+    this->GetLogger().error("ERROR: The configuration object has not been initialized.");
     return 1;
   }
 

@@ -109,6 +109,16 @@ public:
   itkSetObjectMacro(ResultDeformationFieldContainer, DataObjectContainerType);
   itkGetModifiableObjectMacro(ResultDeformationFieldContainer, DataObjectContainerType);
 
+  /** Set/Get the logger. To be set before running. Also sets the logger of the current configuration object. */
+  void
+  SetLogger(const log & logger);
+
+  const log &
+  GetLogger() const
+  {
+    return m_Logger;
+  }
+
   /** Set/Get the configuration object. */
   itkSetObjectMacro(Configuration, Configuration);
   itkGetModifiableObjectMacro(Configuration, Configuration);
@@ -166,7 +176,7 @@ public:
    * still sharing the same underlying singleton instance.
    */
   static const ComponentDatabase &
-  GetComponentDatabase();
+  GetComponentDatabase(const log & logger);
 
 protected:
   MainBase();
@@ -278,7 +288,7 @@ private:
    *         otherwise.
    */
   static bool
-  TryLoadComponentPlugin(const ComponentDescriptionType & componentName);
+  TryLoadComponentPlugin(const ComponentDescriptionType & componentName, const log & logger);
 
   /**
    * ****************** GetComponentDatabase *********
@@ -301,7 +311,9 @@ private:
    * into this same mutable instance.
    */
   static ComponentDatabase &
-  GetMutableComponentDatabase();
+  GetMutableComponentDatabase(const log & logger);
+
+  log m_Logger{};
 
   /** The configuration object, containing the parameters and command-line arguments. */
   Configuration::Pointer m_Configuration{ Configuration::New() };

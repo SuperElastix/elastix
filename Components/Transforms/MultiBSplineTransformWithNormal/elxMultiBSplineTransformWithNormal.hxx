@@ -90,8 +90,9 @@ MultiBSplineTransformWithNormal<TElastix>::BeforeAll()
   }
   else
   {
-    log::error(std::ostringstream{} << "ERROR: The MultiBSplineTransformWithNormal need a -labels command line option"
-                                    << " that indicates where to find the sliding objects segmentation.");
+    this->GetLogger().error(std::ostringstream{}
+                            << "ERROR: The MultiBSplineTransformWithNormal need a -labels command line option"
+                            << " that indicates where to find the sliding objects segmentation.");
     itkExceptionMacro("Missing -labels argument!");
   }
 
@@ -301,9 +302,10 @@ MultiBSplineTransformWithNormal<TElastix>::PreComputeGridInformation()
   }
   else
   {
-    log::error(std::ostringstream{}
-               << "ERROR: Invalid GridSpacingSchedule! The number of entries behind the GridSpacingSchedule "
-                  "option should equal the numberOfResolutions, or the numberOfResolutions * ImageDimension.");
+    this->GetLogger().error(
+      std::ostringstream{}
+      << "ERROR: Invalid GridSpacingSchedule! The number of entries behind the GridSpacingSchedule "
+         "option should equal the numberOfResolutions, or the numberOfResolutions * ImageDimension.");
     itkExceptionMacro("Invalid GridSpacingSchedule!");
   }
 
@@ -642,9 +644,9 @@ MultiBSplineTransformWithNormal<TElastix>::SetOptimizerScales(const unsigned int
     insetgridsize[i] = static_cast<unsigned int>(std::max(0, static_cast<int>(gridsize[i] - 2 * edgeWidth)));
     if (insetgridsize[i] == 0)
     {
-      log::error(std::ostringstream{} << "ERROR: you specified a PassiveEdgeWidth of " << edgeWidth
-                                      << ", while the total grid size in dimension " << i << " is only " << gridsize[i]
-                                      << ".");
+      this->GetLogger().error(std::ostringstream{} << "ERROR: you specified a PassiveEdgeWidth of " << edgeWidth
+                                                   << ", while the total grid size in dimension " << i << " is only "
+                                                   << gridsize[i] << ".");
       itkExceptionMacro("the PassiveEdgeWidth is too large!");
     }
     insetgridindex[i] = gridindex[i] + edgeWidth;

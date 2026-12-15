@@ -94,8 +94,8 @@ AdaGrad<TElastix>::BeforeEachResolution()
   this->SetMaximumNumberOfSamplingAttempts(maximumNumberOfSamplingAttempts);
   if (maximumNumberOfSamplingAttempts > 5)
   {
-    log::warn(
-      std::ostringstream{} << "\nWARNING: You have set MaximumNumberOfSamplingAttempts to "
+    this->GetLogger().warn(std::ostringstream{}
+                           << "\nWARNING: You have set MaximumNumberOfSamplingAttempts to "
                            << maximumNumberOfSamplingAttempts << ".\n"
                            << "  This functionality is known to cause problems (stack overflow) for large values.\n"
                            << "  If elastix stops or segfaults for no obvious reason, reduce this value.\n"
@@ -304,7 +304,7 @@ AdaGrad<TElastix>::AfterEachResolution()
   }();
 
   /** Print the stopping condition. */
-  log::info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
+  this->GetLogger().info(std::ostringstream{} << "Stopping condition: " << stopcondition << ".");
 
   /** Store the used parameters, for later printing to screen. */
   SettingsType settings;
@@ -319,7 +319,8 @@ AdaGrad<TElastix>::AfterEachResolution()
   /** Print settings that were used in this resolution. */
   SettingsVectorType tempSettingsVector;
   tempSettingsVector.push_back(settings);
-  log::info(std::ostringstream{} << "Settings of " << this->elxGetClassName() << " in resolution " << level << ":");
+  this->GetLogger().info(std::ostringstream{} << "Settings of " << this->elxGetClassName() << " in resolution " << level
+                                              << ":");
   Superclass2::PrintSettingsVector(tempSettingsVector);
 
 } // end AfterEachResolution()
@@ -335,10 +336,10 @@ AdaGrad<TElastix>::AfterRegistration()
 {
   /** Print the best metric value. */
   double bestValue = this->GetValue();
-  log::info(std::ostringstream{} << '\n'
-                                 << "Final metric value  = " << bestValue << '\n'
+  this->GetLogger().info(std::ostringstream{} << '\n'
+                                              << "Final metric value  = " << bestValue << '\n'
 
-                                 << "Settings of " << this->elxGetClassName() << " for all resolutions:");
+                                              << "Settings of " << this->elxGetClassName() << " for all resolutions:");
   Superclass2::PrintSettingsVector(this->m_SettingsVector);
 
 } // end AfterRegistration()
@@ -466,7 +467,8 @@ AdaGrad<TElastix>::AutomaticPreconditionerEstimation()
   /** Total time. */
   itk::TimeProbe timer, timer4;
   timer.Start();
-  log::info(std::ostringstream{} << "Starting preconditioner estimation for " << this->elxGetClassName() << " ...");
+  this->GetLogger().info(std::ostringstream{} << "Starting preconditioner estimation for " << this->elxGetClassName()
+                                              << " ...");
 
   /** Get current position to start the parameter estimation. */
   this->GetRegistration()->GetAsITKBaseType()->GetModifiableTransform()->SetParameters(this->GetCurrentPosition());
@@ -540,7 +542,7 @@ AdaGrad<TElastix>::AutomaticPreconditionerEstimation()
 #if 0
   /** Compute the preconditioner. */
   itk::TimeProbe timer_P; timer_P.Start();
-  log::info(std::ostringstream{}  << "  Computing preconditioner ...");
+  this->GetLogger().info(std::ostringstream{}  << "  Computing preconditioner ...");
   double maxJJ = 0; // needed for the noise compensation term
 
   bool JacobiType = false;
@@ -590,20 +592,20 @@ AdaGrad<TElastix>::AutomaticPreconditionerEstimation()
     maximumDisplacementEstimationMethod, "MaximumDisplacementEstimationMethod", this->GetComponentLabel(), 0, 0);
 
   /** Compute the Jacobian terms. */
-  log::info("  Computing displacement distribution ...");
+  this->GetLogger().info("  Computing displacement distribution ...");
   timer4.Start();
   computeDisplacementDistribution->Compute(
     this->GetScaledCurrentPosition(), jacg, maxJJ, maximumDisplacementEstimationMethod);
   timer4.Stop();
-  log::info(std::ostringstream{} << "  Computing the displacement distribution took "
-                                 << Conversion::SecondsToDHMS(timer4.GetMean(), 6));
+  this->GetLogger().info(std::ostringstream{} << "  Computing the displacement distribution took "
+                                              << Conversion::SecondsToDHMS(timer4.GetMean(), 6));
 
   /** Sample the fixed image to estimate the noise factor. */
   itk::TimeProbe timer_noise;
   timer_noise.Start();
   double sigma4factor = 1.0;
   double sigma4 = 0.0;
-  log::info(std::ostringstream{} << "  The estimated MaxJJ is: " << maxJJ);
+  this->GetLogger().info(std::ostringstream{} << "  The estimated MaxJJ is: " << maxJJ);
   if (maxJJ > 1e-14)
   {
     sigma4 = sigma4factor * this->m_MaximumStepLength / std::sqrt(maxJJ);
@@ -613,10 +615,10 @@ AdaGrad<TElastix>::AutomaticPreconditionerEstimation()
   this->SampleGradients(this->GetScaledCurrentPosition(), sigma4, gg, ee);
   this->m_NoiseFactor = gg / (gg + ee);
   timer_noise.Stop();
-  log::info(std::ostringstream{} << "  The MaxJJ used for noisefactor is: " << maxJJ << '\n'
-                                 << "  The NoiseFactor is: " << m_NoiseFactor << '\n'
-                                 << "  Compute the noise compensation took "
-                                 << Conversion::SecondsToDHMS(timer_noise.GetMean(), 6));
+  this->GetLogger().info(std::ostringstream{} << "  The MaxJJ used for noisefactor is: " << maxJJ << '\n'
+                                              << "  The NoiseFactor is: " << m_NoiseFactor << '\n'
+                                              << "  Compute the noise compensation took "
+                                              << Conversion::SecondsToDHMS(timer_noise.GetMean(), 6));
 
   // MS: the following can probably be removed or moved.
   // YQ: these variables are used to update the time for adaptive step size.
@@ -639,8 +641,8 @@ AdaGrad<TElastix>::AutomaticPreconditionerEstimation()
   this->SetParam_a(a);
   /** Print the elapsed time. */
   timer.Stop();
-  log::info(std::ostringstream{} << "Automatic preconditioner estimation took "
-                                 << Conversion::SecondsToDHMS(timer.GetMean(), 2));
+  this->GetLogger().info(std::ostringstream{} << "Automatic preconditioner estimation took "
+                                              << Conversion::SecondsToDHMS(timer.GetMean(), 2));
 
 } // end AutomaticPreconditionerEstimation()
 
@@ -697,7 +699,7 @@ AdaGrad<TElastix>::SampleGradients(const ParametersType & mu0, double perturbati
           {
             if (this->m_StepSizeStrategy == "Adaptive")
             {
-              log::warn(
+              this->GetLogger().warn(
                 "WARNING: StepSizeStrategy is set to Constant, because UseRandomSampleRegion is set to \"true\".");
               this->m_StepSizeStrategy = "Constant";
             }
@@ -740,7 +742,7 @@ AdaGrad<TElastix>::SampleGradients(const ParametersType & mu0, double perturbati
   const auto progressObserver = showProgressPercentage
                                   ? ProgressCommand::CreateAndSetUpdateFrequency(this->m_NumberOfGradientMeasurements)
                                   : nullptr;
-  log::info("  Sampling gradients ...");
+  this->GetLogger().info("  Sampling gradients ...");
 
   /** Initialize some variables for storing gradients and their magnitudes. */
   const unsigned int P = this->GetElastix()->GetElxTransformBase()->GetAsITKBaseType()->GetNumberOfParameters();

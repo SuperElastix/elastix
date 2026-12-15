@@ -45,8 +45,8 @@ StatisticalShapePenalty<TElastix>::Initialize()
   timer.Start();
   this->Superclass1::Initialize();
   timer.Stop();
-  log::info(std::ostringstream{} << "Initialization of StatisticalShape metric took: "
-                                 << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{} << "Initialization of StatisticalShape metric took: "
+                                              << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
 
 } // end Initialize()
 
@@ -91,7 +91,7 @@ StatisticalShapePenalty<TElastix>::BeforeRegistration()
     meanVector->read_ascii(datafile);
     datafile.close();
     datafile.clear();
-    log::info(std::ostringstream{} << " meanVector " << meanVectorName << " read");
+    this->GetLogger().info(std::ostringstream{} << " meanVector " << meanVectorName << " read");
   }
   else
   {
@@ -132,7 +132,7 @@ StatisticalShapePenalty<TElastix>::BeforeRegistration()
     covarianceMatrix->read_ascii(datafile);
     datafile.close();
     datafile.clear();
-    log::info(std::ostringstream{} << "covarianceMatrix " << covarianceMatrixName << " read");
+    this->GetLogger().info(std::ostringstream{} << "covarianceMatrix " << covarianceMatrixName << " read");
   }
   else
   {
@@ -151,7 +151,7 @@ StatisticalShapePenalty<TElastix>::BeforeRegistration()
     eigenVectors->read_ascii(datafile);
     datafile.close();
     datafile.clear();
-    log::info(std::ostringstream{} << "eigenvectormatrix " << eigenVectorsName << " read");
+    this->GetLogger().info(std::ostringstream{} << "eigenvectormatrix " << eigenVectorsName << " read");
   }
   else
   {
@@ -169,7 +169,7 @@ StatisticalShapePenalty<TElastix>::BeforeRegistration()
     eigenValues->read_ascii(datafile);
     datafile.close();
     datafile.clear();
-    log::info(std::ostringstream{} << "eigenvaluevector " << eigenValuesName << " read");
+    this->GetLogger().info(std::ostringstream{} << "eigenvaluevector " << eigenValuesName << " read");
   }
   else
   {
@@ -276,7 +276,7 @@ StatisticalShapePenalty<TElastix>::ReadShape(const std::string &              Sh
 {
 #ifdef ELX_NO_FILESYSTEM_ACCESS
   const std::string message = "File IO not supported in WebAssembly builds.";
-  log::error(message);
+  this->GetLogger().error(message);
   itkExceptionMacro(<< message);
   return 0;
 #else
@@ -289,20 +289,20 @@ StatisticalShapePenalty<TElastix>::ReadShape(const std::string &              Sh
   /** Read the input points. */
   auto meshReader = MeshFileReader<MeshType>::New();
   meshReader->SetFileName(ShapeFileName);
-  log::info(std::ostringstream{} << "  Reading input point file: " << ShapeFileName);
+  this->GetLogger().info(std::ostringstream{} << "  Reading input point file: " << ShapeFileName);
   try
   {
     meshReader->Update();
   }
   catch (ExceptionObject & err)
   {
-    log::error(std::ostringstream{} << "  Error while opening input point file.\n" << err);
+    this->GetLogger().error(std::ostringstream{} << "  Error while opening input point file.\n" << err);
   }
 
   /** Some user-feedback. */
-  log::info("  Input points are specified in world coordinates.");
+  this->GetLogger().info("  Input points are specified in world coordinates.");
   unsigned long nrofpoints = meshReader->GetOutput()->GetNumberOfPoints();
-  log::info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
+  this->GetLogger().info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
 
   typename MeshType::Pointer mesh = meshReader->GetOutput();
   pointSet = PointSetType::New();

@@ -76,15 +76,15 @@ MovingImagePyramidBase<TElastix>::BeforeEachResolutionBase()
                  << resultImageFormat;
 
     /** Save the fixed pyramid image. */
-    log::info(std::ostringstream{} << "Writing moving pyramid image " << this->GetComponentLabel()
-                                   << " from resolution " << level << "...");
+    this->GetLogger().info(std::ostringstream{} << "Writing moving pyramid image " << this->GetComponentLabel()
+                                                << " from resolution " << level << "...");
     try
     {
       this->WritePyramidImage(makeFileName.str(), level);
     }
     catch (const itk::ExceptionObject & excp)
     {
-      log::error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
+      this->GetLogger().error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
     }
   } // end if
 
@@ -141,8 +141,8 @@ MovingImagePyramidBase<TElastix>::SetMovingSchedule()
 
   if (!found && configuration.GetPrintErrorMessages())
   {
-    log::warn(std::ostringstream{} << "WARNING: the moving pyramid schedule is not fully specified!\n"
-                                   << "  A default pyramid schedule is used.");
+    this->GetLogger().warn(std::ostringstream{} << "WARNING: the moving pyramid schedule is not fully specified!\n"
+                                                << "  A default pyramid schedule is used.");
   }
   else
   {
@@ -178,7 +178,7 @@ MovingImagePyramidBase<TElastix>::WritePyramidImage(const std::string & filename
   configuration.ReadParameter(doCompression, "CompressResultImage", 0, false);
 
   /** Do the writing. */
-  log::info_to_stdout("  Writing moving pyramid image ...");
+  this->GetLogger().info_to_stdout("  Writing moving pyramid image ...");
 #ifndef ELX_NO_FILESYSTEM_ACCESS
   try
   {

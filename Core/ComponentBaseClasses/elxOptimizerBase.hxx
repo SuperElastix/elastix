@@ -36,10 +36,11 @@ template <typename TElastix>
 void
 OptimizerBase<TElastix>::SetCurrentPositionPublic(const ParametersType & /** param */)
 {
-  log::error(std::ostringstream{}
-             << "ERROR: This function should be overridden or just not used.\n"
-             << "  Are you using BSplineTransformWithDiffusion in combination with another optimizer than the "
-                "StandardGradientDescentOptimizer? Don't!");
+  this->GetLogger().error(
+    std::ostringstream{}
+    << "ERROR: This function should be overridden or just not used.\n"
+    << "  Are you using BSplineTransformWithDiffusion in combination with another optimizer than the "
+       "StandardGradientDescentOptimizer? Don't!");
 
   /** Throw an exception if this function is not overridden. */
   itkExceptionMacro("The SetCurrentPositionPublic method is not implemented in your optimizer");
@@ -92,7 +93,7 @@ OptimizerBase<TElastix>::AfterRegistrationBase()
   uLong        crc = crc32(0L, Z_NULL, 0);
   crc = crc32(crc, crcInputData, N * sizeof(ParametersValueType));
 
-  log::info(std::ostringstream{} << "\nRegistration result checksum: " << crc);
+  this->GetLogger().info(std::ostringstream{} << "\nRegistration result checksum: " << crc);
 
 } // end AfterRegistrationBase()
 
@@ -136,7 +137,7 @@ OptimizerBase<TElastix>::GetNewSamplesEveryIteration() const
 
 template <typename TElastix>
 void
-OptimizerBase<TElastix>::PrintSettingsVector(const SettingsVectorType & settings)
+OptimizerBase<TElastix>::PrintSettingsVector(const SettingsVectorType & settings) const
 {
   const unsigned long nrofres = settings.size();
 
@@ -186,7 +187,7 @@ OptimizerBase<TElastix>::PrintSettingsVector(const SettingsVectorType & settings
   }
   outputStringStream << ")\n";
 
-  log::info(outputStringStream.str());
+  this->GetLogger().info(outputStringStream.str());
 
 } // end PrintSettingsVector()
 

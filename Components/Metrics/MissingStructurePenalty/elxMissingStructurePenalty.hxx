@@ -52,8 +52,8 @@ MissingStructurePenalty<TElastix>::Initialize()
   timer.Start();
   this->Superclass1::Initialize();
   timer.Stop();
-  log::info(std::ostringstream{} << "Initialization of MissingStructurePenalty metric took: "
-                                 << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{} << "Initialization of MissingStructurePenalty metric took: "
+                                              << static_cast<std::int64_t>(timer.GetMean() * 1000) << " ms.");
 } // end Initialize()
 
 
@@ -90,7 +90,7 @@ MissingStructurePenalty<TElastix>::BeforeAllBase()
   //  check = this->m_Configuration->GetCommandLineArgument( fmeshArgument );
   //  if ( check.empty() )
   //  {
-  //  log::info(std::ostringstream{}  << "-fmesh       " << check);
+  //  this->GetLogger().info(std::ostringstream{}  << "-fmesh       " << check);
   //  m_NumberOfMeshes = 1;
   //  return 0;
   //  }
@@ -100,7 +100,8 @@ MissingStructurePenalty<TElastix>::BeforeAllBase()
   std::string metricNumber = componentLabel.substr(6, 2); // strip "Metric" keep number
 
   /** Check Command line options and print them to the log file. */
-  log::info(std::ostringstream{} << "Command line options from MissingStructurePenalty (" << componentLabel << "):");
+  this->GetLogger().info(std::ostringstream{} << "Command line options from MissingStructurePenalty (" << componentLabel
+                                              << "):");
 
   this->m_NumberOfMeshes = 0;
 
@@ -116,7 +117,7 @@ MissingStructurePenalty<TElastix>::BeforeAllBase()
     }
     else
     {
-      log::info(fmeshArgument.str() + "\t" + commandLineArgument);
+      this->GetLogger().info(fmeshArgument.str() + "\t" + commandLineArgument);
       this->m_NumberOfMeshes++;
     }
   }
@@ -137,7 +138,7 @@ MissingStructurePenalty<TElastix>::BeforeRegistration()
   std::string componentLabel(this->GetComponentLabel());
   std::string metricNumber = componentLabel.substr(6, 2); // strip "Metric" keep number
 
-  log::info(std::ostringstream{} << "MissingStructurePenalty" << metricNumber << " BeforeRegistration ");
+  this->GetLogger().info(std::ostringstream{} << "MissingStructurePenalty" << metricNumber << " BeforeRegistration ");
 
   FixedMeshContainerPointer meshPointerContainer = FixedMeshContainerType::New();
   meshPointerContainer->Reserve(this->m_NumberOfMeshes);
@@ -152,7 +153,7 @@ MissingStructurePenalty<TElastix>::BeforeRegistration()
     typename MeshType::Pointer fixedMesh; // default-constructed (null)
 #ifdef ELX_NO_FILESYSTEM_ACCESS
     const std::string message = "File IO not supported in WebAssembly builds.";
-    log::error(message);
+    this->GetLogger().error(message);
     itkExceptionMacro(<< message);
 #else
     if (itksys::SystemTools::GetFilenameLastExtension(fixedMeshName) == ".txt")
@@ -227,7 +228,7 @@ MissingStructurePenalty<TElastix>::AfterEachIteration()
       }
       catch (const itk::ExceptionObject & excp)
       {
-        log::error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
+        this->GetLogger().error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
       }
     } // end for
   } // end if
@@ -276,7 +277,7 @@ MissingStructurePenalty<TElastix>::AfterEachResolution()
       }
       catch (const itk::ExceptionObject & excp)
       {
-        log::error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
+        this->GetLogger().error(std::ostringstream{} << "Exception caught: \n" << excp << "Resuming elastix.");
       }
     } // end for
   } // end if
@@ -294,27 +295,27 @@ MissingStructurePenalty<TElastix>::ReadMesh(const std::string & meshFileName, ty
 {
 #ifdef ELX_NO_FILESYSTEM_ACCESS
   const std::string message = "File IO not supported in WebAssembly builds.";
-  log::error(message);
+  this->GetLogger().error(message);
   itkExceptionMacro(<< message);
   return 0;
 #else
   /** Read the input mesh. */
   auto meshReader = itk::MeshFileReader<MeshType>::New();
   meshReader->SetFileName(meshFileName);
-  log::info(std::ostringstream{} << "  Reading input mesh file: " << meshFileName);
+  this->GetLogger().info(std::ostringstream{} << "  Reading input mesh file: " << meshFileName);
   try
   {
     meshReader->UpdateLargestPossibleRegion();
   }
   catch (const itk::ExceptionObject & err)
   {
-    log::error(std::ostringstream{} << "  Error while opening input mesh file.\n" << err);
+    this->GetLogger().error(std::ostringstream{} << "  Error while opening input mesh file.\n" << err);
   }
 
   /** Some user-feedback. */
   mesh = meshReader->GetOutput();
   unsigned long nrofpoints = mesh->GetNumberOfPoints();
-  log::info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
+  this->GetLogger().info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
 
   return nrofpoints;
 #endif
@@ -331,7 +332,7 @@ MissingStructurePenalty<TElastix>::WriteResultMesh(const std::string & filename,
 {
 #ifdef ELX_NO_FILESYSTEM_ACCESS
   const std::string message = "File IO not supported in WebAssembly builds.";
-  log::error(message);
+  this->GetLogger().error(message);
   itkExceptionMacro(<< message);
 #else
   /** Setup the pipeline. */
@@ -414,7 +415,7 @@ MissingStructurePenalty<TElastix>::ReadTransformixPoints(const std::string &    
 {
 #ifdef ELX_NO_FILESYSTEM_ACCESS
   const std::string message = "File IO not supported in WebAssembly builds.";
-  log::error(message);
+  this->GetLogger().error(message);
   itkExceptionMacro(<< message);
   return 0;
 #else
@@ -443,27 +444,27 @@ the sequence of points to form a 2d connected polydata contour.
   ippReader->SetFileName(filename);
 
   /** Read the input points. */
-  log::info(std::ostringstream{} << "  Reading input point file: " << filename);
+  this->GetLogger().info(std::ostringstream{} << "  Reading input point file: " << filename);
   try
   {
     ippReader->Update();
   }
   catch (const itk::ExceptionObject & err)
   {
-    log::error(std::ostringstream{} << "  Error while opening input point file.\n" << err);
+    this->GetLogger().error(std::ostringstream{} << "  Error while opening input point file.\n" << err);
   }
 
   /** Some user-feedback. */
   if (ippReader->GetPointsAreIndices())
   {
-    log::info("  Input points are specified as image indices.");
+    this->GetLogger().info("  Input points are specified as image indices.");
   }
   else
   {
-    log::info("  Input points are specified in world coordinates.");
+    this->GetLogger().info("  Input points are specified in world coordinates.");
   }
   const unsigned int nrofpoints = ippReader->GetNumberOfPoints();
-  log::info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
+  this->GetLogger().info(std::ostringstream{} << "  Number of specified input points: " << nrofpoints);
 
   /** Get the set of input points. */
   typename DummyPointSetType::Pointer inputPointSet = ippReader->GetOutput();

@@ -19,6 +19,7 @@
 #define elxLibUtilities_h
 
 #include "elxForEachSupportedImageType.h"
+#include "elxlog.h"
 
 #include <itkCastImageFilter.h>
 #include <itkDataObject.h>
@@ -36,11 +37,13 @@ using ParameterValuesType = std::vector<std::string>;
 using ParameterMapType = std::map<std::string, ParameterValuesType>;
 
 
-/** Sets the specified parameter value. Warns when it overrides existing parameter values. */
+/** Sets the specified parameter value. Warns (by the specified logger) when it overrides existing parameter values.
+ */
 void
 SetParameterValueAndWarnOnOverride(ParameterMapType &  parameterMap,
                                    const std::string & parameterName,
-                                   const std::string & parameterValue);
+                                   const std::string & parameterValue,
+                                   const log &         logger);
 
 
 /** Retrieves the PixelType string value of the specified parameter. Returns "float" by default. */

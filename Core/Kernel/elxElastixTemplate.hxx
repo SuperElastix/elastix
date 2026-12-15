@@ -149,7 +149,7 @@ ElastixTemplate<TFixedImage, TMovingImage>::Run()
 
   /** Start the timer for reading images. */
   ElastixBase::m_Timer0.Start();
-  log::info("\nReading images...");
+  this->GetLogger().info("\nReading images...");
 
   /** Read images and masks, if not set already. */
   const bool              useDirCos = this->GetUseDirectionCosines();
@@ -191,8 +191,9 @@ ElastixTemplate<TFixedImage, TMovingImage>::Run()
 
   /** Print the time spent on reading images. */
   ElastixBase::m_Timer0.Stop();
-  log::info(std::ostringstream{} << "Reading images took "
-                                 << static_cast<std::uint64_t>(ElastixBase::m_Timer0.GetMean() * 1000) << " ms.\n");
+  this->GetLogger().info(std::ostringstream{} << "Reading images took "
+                                              << static_cast<std::uint64_t>(ElastixBase::m_Timer0.GetMean() * 1000)
+                                              << " ms.\n");
 
   /** Give all components the opportunity to do some initialization. */
   this->BeforeRegistration();
@@ -279,7 +280,7 @@ ElastixTemplate<TFixedImage, TMovingImage>::ApplyTransform(const bool doReadTran
     timer.Start();
 
     /** Tell the user. */
-    log::info(std::ostringstream{} << '\n' << "Reading input image ...");
+    this->GetLogger().info(std::ostringstream{} << '\n' << "Reading input image ...");
 
     /** Load the image from disk, if it wasn't set already by the user. */
     const bool useDirCos = this->GetUseDirectionCosines();
@@ -291,14 +292,14 @@ ElastixTemplate<TFixedImage, TMovingImage>::ApplyTransform(const bool doReadTran
 
     /** Tell the user. */
     timer.Stop();
-    log::info(std::ostringstream{} << "  Reading input image took " << timer.GetMean() << " s");
+    this->GetLogger().info(std::ostringstream{} << "  Reading input image took " << timer.GetMean() << " s");
 
   } // end if inputImageFileName
 
   /** Call all the ReadFromFile() functions. */
   timer.Reset();
   timer.Start();
-  log::info("Calling all ReadFromFile()'s ...");
+  this->GetLogger().info("Calling all ReadFromFile()'s ...");
 
   this->GetElxResampleInterpolatorBase()->ReadFromFile();
 
@@ -314,7 +315,7 @@ ElastixTemplate<TFixedImage, TMovingImage>::ApplyTransform(const bool doReadTran
 
   /** Tell the user. */
   timer.Stop();
-  log::info(std::ostringstream{} << "  Calling all ReadFromFile()'s took " << timer.GetMean() << " s");
+  this->GetLogger().info(std::ostringstream{} << "  Calling all ReadFromFile()'s took " << timer.GetMean() << " s");
 
   /** Call TransformPoints.
    * Actually we could loop over all transforms.
@@ -322,18 +323,18 @@ ElastixTemplate<TFixedImage, TMovingImage>::ApplyTransform(const bool doReadTran
    */
   timer.Reset();
   timer.Start();
-  log::info("Transforming points ...");
+  this->GetLogger().info("Transforming points ...");
   try
   {
     elxTransformBase.TransformPoints();
   }
   catch (const itk::ExceptionObject & excp)
   {
-    log::error(std::ostringstream{} << excp << '\n' << "However, transformix continues anyway.");
+    this->GetLogger().error(std::ostringstream{} << excp << '\n' << "However, transformix continues anyway.");
   }
   timer.Stop();
-  log::info(std::ostringstream{} << "  Transforming points done, it took "
-                                 << Conversion::SecondsToDHMS(timer.GetMean(), 2));
+  this->GetLogger().info(std::ostringstream{} << "  Transforming points done, it took "
+                                              << Conversion::SecondsToDHMS(timer.GetMean(), 2));
 
   /** Call ComputeSpatialJacobianDeterminantImage.
    * Actually we could loop over all transforms.
@@ -341,18 +342,18 @@ ElastixTemplate<TFixedImage, TMovingImage>::ApplyTransform(const bool doReadTran
    */
   timer.Reset();
   timer.Start();
-  log::info("Compute determinant of spatial Jacobian ...");
+  this->GetLogger().info("Compute determinant of spatial Jacobian ...");
   try
   {
     elxTransformBase.ComputeAndWriteSpatialJacobianDeterminantImage();
   }
   catch (const itk::ExceptionObject & excp)
   {
-    log::error(std::ostringstream{} << excp << '\n' << "However, transformix continues anyway.");
+    this->GetLogger().error(std::ostringstream{} << excp << '\n' << "However, transformix continues anyway.");
   }
   timer.Stop();
-  log::info(std::ostringstream{} << "  Computing determinant of spatial Jacobian done, it took "
-                                 << Conversion::SecondsToDHMS(timer.GetMean(), 2));
+  this->GetLogger().info(std::ostringstream{} << "  Computing determinant of spatial Jacobian done, it took "
+                                              << Conversion::SecondsToDHMS(timer.GetMean(), 2));
 
   /** Call ComputeAndWriteSpatialJacobianMatrixImage.
    * Actually we could loop over all transforms.
@@ -360,25 +361,25 @@ ElastixTemplate<TFixedImage, TMovingImage>::ApplyTransform(const bool doReadTran
    */
   timer.Reset();
   timer.Start();
-  log::info("Compute spatial Jacobian (full matrix) ...");
+  this->GetLogger().info("Compute spatial Jacobian (full matrix) ...");
   try
   {
     elxTransformBase.ComputeAndWriteSpatialJacobianMatrixImage();
   }
   catch (const itk::ExceptionObject & excp)
   {
-    log::error(std::ostringstream{} << excp << '\n' << "However, transformix continues anyway.");
+    this->GetLogger().error(std::ostringstream{} << excp << '\n' << "However, transformix continues anyway.");
   }
   timer.Stop();
-  log::info(std::ostringstream{} << "  Computing spatial Jacobian done, it took "
-                                 << Conversion::SecondsToDHMS(timer.GetMean(), 2));
+  this->GetLogger().info(std::ostringstream{} << "  Computing spatial Jacobian done, it took "
+                                              << Conversion::SecondsToDHMS(timer.GetMean(), 2));
 
   /** Resample the image. */
   if (this->GetMovingImage() != nullptr)
   {
     timer.Reset();
     timer.Start();
-    log::info("Resampling image and writing to disk ...");
+    this->GetLogger().info("Resampling image and writing to disk ...");
 
     /** Write the resampled image to disk.
      * Actually we could loop over all resamplers.
@@ -405,7 +406,8 @@ ElastixTemplate<TFixedImage, TMovingImage>::ApplyTransform(const bool doReadTran
 
     /** Print the elapsed time for the resampling. */
     timer.Stop();
-    log::info(std::ostringstream{} << "  Resampling took " << Conversion::SecondsToDHMS(timer.GetMean(), 2));
+    this->GetLogger().info(std::ostringstream{} << "  Resampling took "
+                                                << Conversion::SecondsToDHMS(timer.GetMean(), 2));
   }
 
   /** Return a value. */
@@ -502,8 +504,9 @@ ElastixTemplate<TFixedImage, TMovingImage>::BeforeRegistration()
 
   /** Print time for initializing. */
   ElastixBase::m_Timer0.Stop();
-  log::info(std::ostringstream{} << "Initialization of all components (before registration) took: "
-                                 << static_cast<std::uint64_t>(ElastixBase::m_Timer0.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{} << "Initialization of all components (before registration) took: "
+                                              << static_cast<std::uint64_t>(ElastixBase::m_Timer0.GetMean() * 1000)
+                                              << " ms.");
 
   /** Start Timer0 here, to make it possible to measure the time needed for
    * preparation of the first resolution.
@@ -528,8 +531,9 @@ ElastixTemplate<TFixedImage, TMovingImage>::BeforeEachResolution()
   if (level == 0)
   {
     ElastixBase::m_Timer0.Stop();
-    log::info(std::ostringstream{} << "Preparation of the image pyramids took: "
-                                   << static_cast<std::uint64_t>(ElastixBase::m_Timer0.GetMean() * 1000) << " ms.");
+    this->GetLogger().info(std::ostringstream{} << "Preparation of the image pyramids took: "
+                                                << static_cast<std::uint64_t>(ElastixBase::m_Timer0.GetMean() * 1000)
+                                                << " ms.");
     ElastixBase::m_Timer0.Reset();
     ElastixBase::m_Timer0.Start();
   }
@@ -538,7 +542,7 @@ ElastixTemplate<TFixedImage, TMovingImage>::BeforeEachResolution()
   ElastixBase::m_IterationCounter = 0;
 
   /** Print the current resolution. */
-  log::info(std::ostringstream{} << "\nResolution: " << level);
+  this->GetLogger().info(std::ostringstream{} << "\nResolution: " << level);
 
   const Configuration & configuration = itk::Deref(ElastixBase::GetConfiguration());
 
@@ -557,8 +561,9 @@ ElastixTemplate<TFixedImage, TMovingImage>::BeforeEachResolution()
 
   /** Print the extra preparation time needed for this resolution. */
   ElastixBase::m_Timer0.Stop();
-  log::info(std::ostringstream{} << "Elastix initialization of all components (for this resolution) took: "
-                                 << static_cast<std::uint64_t>(ElastixBase::m_Timer0.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{} << "Elastix initialization of all components (for this resolution) took: "
+                                              << static_cast<std::uint64_t>(ElastixBase::m_Timer0.GetMean() * 1000)
+                                              << " ms.");
 
   /** Start ResolutionTimer, which measures the total iteration time in this resolution. */
   ElastixBase::m_ResolutionTimer.Reset();
@@ -586,9 +591,9 @@ ElastixTemplate<TFixedImage, TMovingImage>::AfterEachResolution()
 
   /** Print the total iteration time. */
   ElastixBase::m_ResolutionTimer.Stop();
-  log::info(std::ostringstream{} << std::setprecision(3) << "Time spent in resolution " << (level)
-                                 << " (ITK initialization and iterating): "
-                                 << ElastixBase::m_ResolutionTimer.GetMean());
+  this->GetLogger().info(std::ostringstream{}
+                         << std::setprecision(3) << "Time spent in resolution " << (level)
+                         << " (ITK initialization and iterating): " << ElastixBase::m_ResolutionTimer.GetMean());
 
   /** Call all the AfterEachResolution() functions. */
   this->AfterEachResolutionBase();
@@ -637,7 +642,7 @@ ElastixTemplate<TFixedImage, TMovingImage>::AfterEachIteration()
   /** Write the headers of the columns that are printed each iteration. */
   if (ElastixBase::m_IterationCounter == 0)
   {
-    this->GetIterationInfo().WriteHeaders();
+    this->GetIterationInfo().WriteHeaders(this->GetLogger());
   }
 
   /** Call all the AfterEachIteration() functions. */
@@ -653,7 +658,7 @@ ElastixTemplate<TFixedImage, TMovingImage>::AfterEachIteration()
   this->GetIterationInfoAt("Time[ms]") << ElastixBase::m_IterationTimer.GetMean() * 1000.0;
 
   /** Write the iteration info of this iteration. */
-  this->GetIterationInfo().WriteBufferedData();
+  this->GetIterationInfo().WriteBufferedData(this->GetLogger());
 
   const Configuration & configuration = itk::Deref(ElastixBase::GetConfiguration());
 
@@ -720,7 +725,7 @@ ElastixTemplate<TFixedImage, TMovingImage>::AfterRegistration()
   timer.Start();
 
   /** A white line. */
-  elx::log::info("");
+  this->GetLogger().info("");
 
   const Configuration & configuration = itk::Deref(ElastixBase::GetConfiguration());
 
@@ -752,8 +757,8 @@ ElastixTemplate<TFixedImage, TMovingImage>::AfterRegistration()
   }
 
   timer.Stop();
-  log::info(std::ostringstream{} << "\nCreating the TransformParameterFile took "
-                                 << Conversion::SecondsToDHMS(timer.GetMean(), 2));
+  this->GetLogger().info(std::ostringstream{} << "\nCreating the TransformParameterFile took "
+                                              << Conversion::SecondsToDHMS(timer.GetMean(), 2));
 
   /** Call all the AfterRegistration() functions. */
   this->AfterRegistrationBase();
@@ -762,8 +767,9 @@ ElastixTemplate<TFixedImage, TMovingImage>::AfterRegistration()
 
   /** Print the time spent on things after the registration. */
   ElastixBase::m_Timer0.Stop();
-  log::info(std::ostringstream{} << "Time spent on saving the results, applying the final transform etc.: "
-                                 << static_cast<std::uint64_t>(ElastixBase::m_Timer0.GetMean() * 1000) << " ms.");
+  this->GetLogger().info(std::ostringstream{} << "Time spent on saving the results, applying the final transform etc.: "
+                                              << static_cast<std::uint64_t>(ElastixBase::m_Timer0.GetMean() * 1000)
+                                              << " ms.");
 
 } // end AfterRegistration()
 
@@ -788,7 +794,7 @@ ElastixTemplate<TFixedImage, TMovingImage>::CreateTransformParameterFile(const s
   /** Separate clearly in log-file. */
   if (toLog)
   {
-    log::info_to_log_file("\n=============== start of TransformParameterFile ===============");
+    this->GetLogger().info_to_log_file("\n=============== start of TransformParameterFile ===============");
   }
 
   /** Create transformationParameterInfo. */
@@ -811,14 +817,14 @@ ElastixTemplate<TFixedImage, TMovingImage>::CreateTransformParameterFile(const s
   }
   else
   {
-    log::error(std::ostringstream{} << "ERROR: File \"" << fileName << "\" could not be opened!");
+    this->GetLogger().error(std::ostringstream{} << "ERROR: File \"" << fileName << "\" could not be opened!");
   }
 
   /** Separate clearly in log-file. */
   if (toLog)
   {
-    log::info_to_log_file(transformationParameterInfo.str());
-    log::info_to_log_file("=============== end of TransformParameterFile ===============");
+    this->GetLogger().info_to_log_file(transformationParameterInfo.str());
+    this->GetLogger().info_to_log_file("=============== end of TransformParameterFile ===============");
   }
 
 } // end CreateTransformParameterFile()
@@ -1053,7 +1059,7 @@ ElastixTemplate<TFixedImage, TMovingImage>::OpenIterationInfoFile()
     ElastixBase::m_IterationInfoFile.open(fileName);
     if (!(ElastixBase::m_IterationInfoFile.is_open()))
     {
-      log::error(std::ostringstream{} << "ERROR: File \"" << fileName << "\" could not be opened!");
+      this->GetLogger().error(std::ostringstream{} << "ERROR: File \"" << fileName << "\" could not be opened!");
     }
     else
     {

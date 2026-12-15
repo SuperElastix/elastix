@@ -34,7 +34,9 @@
 
 
 void
-elastix::ReportTerminatingException(const char * const executableName, const std::exception & stdException) noexcept
+elastix::ReportTerminatingException(const char * const     executableName,
+                                    const std::exception & stdException,
+                                    const log &            logger) noexcept
 {
   try
   {
@@ -61,7 +63,7 @@ elastix::ReportTerminatingException(const char * const executableName, const std
     // Insert the message into the standard error stream, as well as to the log, because the log system might not yet be
     // set up.
     std::cerr << message << '\n';
-    log::error(message);
+    logger.error(message);
   }
   catch (...)
   {

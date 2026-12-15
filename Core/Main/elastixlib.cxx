@@ -176,10 +176,10 @@ ELASTIX::RegisterImages(ImagePointer                          fixedImage,
   }
 
   /** Setup the log system. */
-  const std::string     logFileName = performLogging ? (outFolder + "elastix.log") : "";
-  const elx::log::guard logGuard{};
+  const std::string logFileName = performLogging ? (outFolder + "elastix.log") : "";
+  elx::log          logger;
 
-  if (!elx::log::setup(logFileName, performLogging, performCout))
+  if (!logger.setup(logFileName, performLogging, performCout))
   {
     if (performCout)
     {
@@ -187,12 +187,16 @@ ELASTIX::RegisterImages(ImagePointer                          fixedImage,
     }
     return 1;
   }
-  elx::log::info("");
+  // Ensure that the log file is closed at the end of this function, even if a component would still have a copy of the
+  // logger.
+  const elx::log::guard logGuard(logger);
+
+  logger.info("");
 
   /** Declare a timer, start it and print the start time. */
   itk::TimeProbe totaltimer;
   totaltimer.Start();
-  elx::log::info(std::ostringstream{} << "elastix is started at " << GetCurrentDateAndTime() << ".\n");
+  logger.info(std::ostringstream{} << "elastix is started at " << GetCurrentDateAndTime() << ".\n");
 
   /************************************************************************
    *                                              *
@@ -239,6 +243,7 @@ ELASTIX::RegisterImages(ImagePointer                          fixedImage,
   {
     /** Create another instance of ElastixMain. */
     const auto elastixMain = ElastixMainType::New();
+    elastixMain->SetLogger(logger);
 
     /** Set stuff we get from a former registration. */
     elastixMain->SetInitialTransform(transform);
@@ -254,14 +259,14 @@ ELASTIX::RegisterImages(ImagePointer                          fixedImage,
     elastixMain->SetTotalNumberOfElastixLevels(nrOfParameterFiles);
 
     /** Print a start message. */
-    elx::log::info(std::ostringstream{} << "-------------------------------------------------------------------------\n"
-                                        << '\n'
-                                        << "Running elastix with parameter map " << i);
+    logger.info(std::ostringstream{} << "-------------------------------------------------------------------------\n"
+                                     << '\n'
+                                     << "Running elastix with parameter map " << i);
 
     /** Declare a timer, start it and print the start time. */
     itk::TimeProbe timer;
     timer.Start();
-    elx::log::info(std::ostringstream{} << "Current time: " << GetCurrentDateAndTime() << ".");
+    logger.info(std::ostringstream{} << "Current time: " << GetCurrentDateAndTime() << ".");
 
     /** Start registration. */
     const int returndummy = elastixMain->RunWithParameterMap(argMap, parameterMaps[i]);
@@ -269,7 +274,7 @@ ELASTIX::RegisterImages(ImagePointer                          fixedImage,
     /** Check for errors. */
     if (returndummy != 0)
     {
-      elx::log::error("Errors occurred!");
+      logger.error("Errors occurred!");
       return returndummy;
     }
 
@@ -286,21 +291,20 @@ ELASTIX::RegisterImages(ImagePointer                          fixedImage,
 
     /** Stop timer and print it. */
     timer.Stop();
-    elx::log::info(std::ostringstream{} << "\nCurrent time: " << GetCurrentDateAndTime() << ".\n"
-                                        << "Time used for running elastix with this parameter file: "
-                                        << ConvertSecondsToDHMS(timer.GetMean(), 1) << ".\n");
+    logger.info(std::ostringstream{} << "\nCurrent time: " << GetCurrentDateAndTime() << ".\n"
+                                     << "Time used for running elastix with this parameter file: "
+                                     << ConvertSecondsToDHMS(timer.GetMean(), 1) << ".\n");
 
     /** Get the transformation parameter map. */
     this->m_TransformParametersList.push_back(elastixMain->GetTransformParameterMap());
 
   } // end loop over registrations
 
-  elx::log::info("-------------------------------------------------------------------------\n");
+  logger.info("-------------------------------------------------------------------------\n");
 
   /** Stop totaltimer and print it. */
   totaltimer.Stop();
-  elx::log::info(std::ostringstream{} << "Total time elapsed: " << ConvertSecondsToDHMS(totaltimer.GetMean(), 1)
-                                      << ".\n");
+  logger.info(std::ostringstream{} << "Total time elapsed: " << ConvertSecondsToDHMS(totaltimer.GetMean(), 1) << ".\n");
 
   /************************************************************************
    *                                *

@@ -32,7 +32,6 @@ namespace elastix
 template <typename TElastix>
 AffineLogTransformElastix<TElastix>::AffineLogTransformElastix()
 {
-  log::info("Constructor");
   this->SetCurrentTransform(this->m_AffineLogTransform);
 
 } // end Constructor
@@ -46,7 +45,7 @@ template <typename TElastix>
 void
 AffineLogTransformElastix<TElastix>::BeforeRegistration()
 {
-  log::info("BeforeRegistration");
+  this->GetLogger().info("BeforeRegistration");
   /** Set center of rotation and initial translation. */
   this->InitializeTransform();
 
@@ -64,7 +63,7 @@ template <typename TElastix>
 void
 AffineLogTransformElastix<TElastix>::ReadFromFile()
 {
-  log::info("ReadFromFile");
+  this->GetLogger().info("ReadFromFile");
   /** Variables. */
   InputPointType centerOfRotationPoint{};
 
@@ -76,7 +75,7 @@ AffineLogTransformElastix<TElastix>::ReadFromFile()
 
   if (!pointRead)
   {
-    log::error("ERROR: No center of rotation is specified in the transform parameter file");
+    this->GetLogger().error("ERROR: No center of rotation is specified in the transform parameter file");
     itkExceptionMacro("Transform parameter file is corrupt.");
   }
 
@@ -120,7 +119,7 @@ AffineLogTransformElastix<TElastix>::InitializeTransform()
 {
   const Configuration & configuration = itk::Deref(Superclass2::GetConfiguration());
 
-  log::info("InitializeTransform");
+  this->GetLogger().info("InitializeTransform");
   /** Set all parameters to zero (no rotations, no translation). */
   this->m_AffineLogTransform->SetIdentity();
 
@@ -164,13 +163,13 @@ AffineLogTransformElastix<TElastix>::InitializeTransform()
   /** Give a warning if necessary. */
   if (!CORIndexInImage && centerGivenAsIndex)
   {
-    log::warn("WARNING: Center of Rotation (index) is not within image boundaries!");
+    this->GetLogger().warn("WARNING: Center of Rotation (index) is not within image boundaries!");
   }
 
   /** Give a warning if necessary. */
   if (!CORPointInImage && centerGivenAsPoint && !centerGivenAsIndex)
   {
-    log::warn("WARNING: Center of Rotation (point) is not within image boundaries!");
+    this->GetLogger().warn("WARNING: Center of Rotation (point) is not within image boundaries!");
   }
 
   /** Check if user wants automatic transform initialization; false by default.
@@ -232,7 +231,7 @@ AffineLogTransformElastix<TElastix>::InitializeTransform()
       this->m_Registration->GetAsITKBaseType()->GetFixedImage()->TransformIndexToPhysicalPoint(centerOfRotationIndex,
                                                                                                centerOfRotationPoint);
     }
-    log::info(std::ostringstream{} << "cor: " << centerOfRotationPoint);
+    this->GetLogger().info(std::ostringstream{} << "cor: " << centerOfRotationPoint);
 
     this->m_AffineLogTransform->SetCenter(centerOfRotationPoint);
   }
@@ -263,13 +262,13 @@ template <typename TElastix>
 void
 AffineLogTransformElastix<TElastix>::SetScales()
 {
-  log::info("SetScales");
+  this->GetLogger().info("SetScales");
   /** Create the new scales. */
   const NumberOfParametersType numberOfParameters = this->GetNumberOfParameters();
   ScalesType                   newscales(numberOfParameters, 1.0);
 
   /** Always estimate scales automatically */
-  log::info("Scales are estimated automatically.");
+  this->GetLogger().info("Scales are estimated automatically.");
   this->AutomaticScalesEstimation(newscales);
 
   std::size_t count = this->m_Configuration->CountNumberOfParameterEntries("Scales");
@@ -297,7 +296,7 @@ AffineLogTransformElastix<TElastix>::SetScales()
     itkExceptionMacro("The Scales-option in the parameter-file has not been set properly.");
   }
 
-  log::info(std::ostringstream{} << "Scales for transform parameters are: " << newscales);
+  this->GetLogger().info(std::ostringstream{} << "Scales for transform parameters are: " << newscales);
 
   /** Set the scales into the optimizer. */
   this->m_Registration->GetAsITKBaseType()->GetModifiableOptimizer()->SetScales(newscales);
@@ -313,7 +312,7 @@ template <typename TElastix>
 bool
 AffineLogTransformElastix<TElastix>::ReadCenterOfRotationPoint(InputPointType & rotationPoint) const
 {
-  log::info("ReadCenterOfRotationPoint");
+  this->GetLogger().info("ReadCenterOfRotationPoint");
   /** Try to read CenterOfRotationPoint from the transform parameter
    * file, which is the rotationPoint, expressed in world coordinates.
    */

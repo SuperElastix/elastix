@@ -65,8 +65,8 @@ GenerateFileNameContainer(const Configuration & configuration,
       /** Both failed; return an error message, if desired. */
       if (printerrors)
       {
-        log::error(std::ostringstream{} << "ERROR: No CommandLine option \"" << optionkey << "\" or \"" << optionkey
-                                        << 0 << "\" given!");
+        configuration.GetLogger().error(std::ostringstream{} << "ERROR: No CommandLine option \"" << optionkey
+                                                             << "\" or \"" << optionkey << 0 << "\" given!");
       }
       errorcode |= 1;
 
@@ -85,7 +85,7 @@ GenerateFileNameContainer(const Configuration & configuration,
       unsigned int nrSpaces = nrSpaces0 > 1 ? nrSpaces0 : 1;
       std::string  spaces = "";
       spaces.resize(nrSpaces, ' ');
-      log::info(argused + spaces + commandLineArgument);
+      configuration.GetLogger().info(argused + spaces + commandLineArgument);
     }
     fileNameContainer->CreateElementAt(0) = commandLineArgument;
 
@@ -111,7 +111,7 @@ GenerateFileNameContainer(const Configuration & configuration,
           unsigned int nrSpaces = nrSpaces0 > 1 ? nrSpaces0 : 1;
           std::string  spaces = "";
           spaces.resize(nrSpaces, ' ');
-          log::info(argused + spaces + commandLineArgument);
+          configuration.GetLogger().info(argused + spaces + commandLineArgument);
         }
         fileNameContainer->CreateElementAt(i) = commandLineArgument;
         ++i;
@@ -178,8 +178,9 @@ ElastixBase::BeforeAllBase()
   int returndummy = 0;
 
   /** Check Command line options and print them to the logfile. */
-  log::info(std::string("ELASTIX version: " ELASTIX_VERSION_STRING "\nGit revision SHA: ") + gitRevisionSha +
-            "\nGit revision date: " + gitRevisionDate + "\nCommand line options from ElastixBase:");
+  this->GetLogger().info(std::string("ELASTIX version: " ELASTIX_VERSION_STRING "\nGit revision SHA: ") +
+                         gitRevisionSha + "\nGit revision date: " + gitRevisionDate +
+                         "\nCommand line options from ElastixBase:");
 
   if (!BaseComponent::IsElastixLibrary())
   {
@@ -201,13 +202,13 @@ ElastixBase::BeforeAllBase()
     m_FixedMaskFileNameContainer = GenerateFileNameContainer(*m_Configuration, "-fMask", maskreturndummy, false, true);
     if (maskreturndummy != 0)
     {
-      log::info("-fMask    unspecified, so no fixed mask used");
+      this->GetLogger().info("-fMask    unspecified, so no fixed mask used");
     }
     maskreturndummy = 0;
     m_MovingMaskFileNameContainer = GenerateFileNameContainer(*m_Configuration, "-mMask", maskreturndummy, false, true);
     if (maskreturndummy != 0)
     {
-      log::info("-mMask    unspecified, so no moving mask used");
+      this->GetLogger().info("-mMask    unspecified, so no moving mask used");
     }
   }
 
@@ -225,7 +226,7 @@ ElastixBase::BeforeAllBase()
 
       m_Configuration->SetCommandLineArgument("-out", folder);
     }
-    log::info("-out      " + commandLineArgument);
+    this->GetLogger().info("-out      " + commandLineArgument);
   }
 
   /** Print all "-p". */
@@ -242,7 +243,7 @@ ElastixBase::BeforeAllBase()
     }
     else
     {
-      log::info(std::ostringstream{} << "-p        " << check);
+      this->GetLogger().info(std::ostringstream{} << "-p        " << check);
     }
     ++i;
   }
@@ -252,11 +253,11 @@ ElastixBase::BeforeAllBase()
   if (const std::string commandLineArgument = m_Configuration->GetCommandLineArgument("-priority");
       commandLineArgument.empty())
   {
-    log::info("-priority unspecified, so NORMAL process priority");
+    this->GetLogger().info("-priority unspecified, so NORMAL process priority");
   }
   else
   {
-    log::info("-priority " + commandLineArgument);
+    this->GetLogger().info("-priority " + commandLineArgument);
   }
 #endif
 
@@ -264,19 +265,19 @@ ElastixBase::BeforeAllBase()
   if (const std::string commandLineArgument = m_Configuration->GetCommandLineArgument("-threads");
       commandLineArgument.empty())
   {
-    log::info("-threads  unspecified, so all available threads are used");
+    this->GetLogger().info("-threads  unspecified, so all available threads are used");
   }
   else
   {
-    log::info("-threads  " + commandLineArgument);
+    this->GetLogger().info("-threads  " + commandLineArgument);
   }
 
   /** Check the very important UseDirectionCosines parameter. */
   bool retudc = m_Configuration->ReadParameter(m_UseDirectionCosines, "UseDirectionCosines", 0);
   if (!retudc)
   {
-    log::warn(
-      std::ostringstream{} << "\nWARNING: The option \"UseDirectionCosines\" was not found in your parameter file.\n"
+    this->GetLogger().warn(std::ostringstream{}
+                           << "\nWARNING: The option \"UseDirectionCosines\" was not found in your parameter file.\n"
                            << "  From elastix 4.8 it defaults to true!\n"
                            << "This may change the behavior of your registrations considerably.\n");
   }
@@ -306,10 +307,10 @@ ElastixBase::BeforeAllTransformixBase()
   int returndummy = 0;
 
   /** Print to log file. */
-  log::info("ELASTIX version: " ELASTIX_VERSION_STRING);
+  this->GetLogger().info("ELASTIX version: " ELASTIX_VERSION_STRING);
 
   /** Check Command line options and print them to the logfile. */
-  log::info("Command line options from ElastixBase:");
+  this->GetLogger().info("Command line options from ElastixBase:");
   if (!BaseComponent::IsElastixLibrary())
   {
     /** Read the input image filenames. These are not obliged options,
@@ -321,7 +322,7 @@ ElastixBase::BeforeAllTransformixBase()
     m_MovingImageFileNameContainer = GenerateFileNameContainer(*m_Configuration, "-in", inreturndummy, false, true);
     if (inreturndummy != 0)
     {
-      log::info("-in       unspecified, so no input image specified");
+      this->GetLogger().info("-in       unspecified, so no input image specified");
     }
   }
   /** Check for appearance of "-out". */
@@ -333,24 +334,24 @@ ElastixBase::BeforeAllTransformixBase()
     {
       m_Configuration->SetCommandLineArgument("-out", commandLineArgument + '/');
     }
-    log::info("-out      " + commandLineArgument);
+    this->GetLogger().info("-out      " + commandLineArgument);
   }
 
   /** Check for appearance of -threads, which specifies the maximum number of threads. */
   if (const std::string commandLineArgument = m_Configuration->GetCommandLineArgument("-threads");
       commandLineArgument.empty())
   {
-    log::info("-threads  unspecified, so all available threads are used");
+    this->GetLogger().info("-threads  unspecified, so all available threads are used");
   }
   else
   {
-    log::info("-threads  " + commandLineArgument);
+    this->GetLogger().info("-threads  " + commandLineArgument);
   }
   if (!BaseComponent::IsElastixLibrary())
   {
     /** Print "-tp". */
     const std::string commandLineArgument = m_Configuration->GetCommandLineArgument("-tp");
-    log::info("-tp       " + commandLineArgument);
+    this->GetLogger().info("-tp       " + commandLineArgument);
   }
   /** Retrieve the very important UseDirectionCosines parameter. */
   m_Configuration->ReadParameter(m_UseDirectionCosines, "UseDirectionCosines", 0);
