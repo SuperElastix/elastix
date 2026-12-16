@@ -10,6 +10,7 @@ set(ELX_COMMON_GTEST_SOURCES
   elxTransformIOGTest.cxx
   itkAdvancedImageToImageMetricGTest.cxx
   itkAdvancedMeanSquaresImageToImageMetricGTest.cxx
+  itkBSplineTransformGTest.cxx
   itkComputeImageExtremaFilterGTest.cxx
   itkCorrespondingPointsEuclideanDistancePointMetricGTest.cxx
   itkGridScheduleComputerGTest.cxx
