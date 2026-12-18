@@ -121,11 +121,10 @@ public:
 
   /** Returns the logger of its elastix object. Returns a logger that does not produce any output when the elastix
    * object is not set. */
-  log
+  const log &
   GetLogger() const
   {
-    const ElastixType * const elastix = m_Elastix.GetPointer();
-    return elastix ? elastix->GetLogger() : log{};
+    return itk::Deref(m_Elastix.GetPointer()).GetLogger();
   }
 
   /** Get a pointer to the Registration component.
