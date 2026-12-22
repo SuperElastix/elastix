@@ -591,7 +591,7 @@ CombinationImageToImageMetric<TFixedImage, TMovingImage>::Initialize()
     {
       // The NumberOfThreadsPerMetric is changed after Initialize() so we save it before and then
       // set it on.
-      unsigned nrOfThreadsPerMetric = this->GetNumberOfWorkUnits();
+      const ThreadIdType nrOfThreadsPerMetric = testPtr1->GetNumberOfWorkUnits();
       testPtr1->Initialize();
       testPtr1->SetNumberOfWorkUnits(nrOfThreadsPerMetric);
     }
