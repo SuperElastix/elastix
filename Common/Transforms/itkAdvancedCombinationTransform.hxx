@@ -1184,11 +1184,15 @@ AdvancedCombinationTransform<TScalarType, NDimensions>::GetJacobianOfSpatialHess
   /** Compute the (Jacobian of the) spatial Jacobian / Hessian of the
    * internal transforms. */
   m_InitialTransform->GetSpatialJacobian(inputPoint, sj0);
-  m_InitialTransform->GetSpatialHessian(inputPoint, sh0);
 
   /** Assume/demand that GetJacobianOfSpatialJacobian returns
    * the same nonZeroJacobianIndices as the GetJacobianOfSpatialHessian. */
-  m_CurrentTransform->GetJacobianOfSpatialJacobian(transformedPoint, jsj1, nonZeroJacobianIndices);
+  const bool initialHasSpatialHessian = m_InitialTransform->GetHasNonZeroSpatialHessian();
+  if (initialHasSpatialHessian)
+  {
+    m_InitialTransform->GetSpatialHessian(inputPoint, sh0);
+    m_CurrentTransform->GetJacobianOfSpatialJacobian(transformedPoint, jsj1, nonZeroJacobianIndices);
+  }
   m_CurrentTransform->GetJacobianOfSpatialHessian(transformedPoint, jsh, nonZeroJacobianIndices);
 
   typename SpatialJacobianType::InternalMatrixType sj0tvnl = sj0.GetTranspose();
@@ -1201,11 +1205,15 @@ AdvancedCombinationTransform<TScalarType, NDimensions>::GetJacobianOfSpatialHess
   {
     for (auto & matrix : spatialHessian)
     {
-      matrix = sj0t * (matrix * sj0);
+      // A zero matrix stays zero: in 3D, a B-spline leaves two thirds of them so.
+      if (!matrix.GetVnlMatrix().is_zero())
+      {
+        matrix = sj0t * (matrix * sj0);
+      }
     }
   }
 
-  if (m_InitialTransform->GetHasNonZeroSpatialHessian())
+  if (initialHasSpatialHessian)
   {
     for (unsigned int mu = 0; mu < nonZeroJacobianIndices.size(); ++mu)
     {
@@ -1247,12 +1255,16 @@ AdvancedCombinationTransform<TScalarType, NDimensions>::GetJacobianOfSpatialHess
    * internal transforms.
    */
   m_InitialTransform->GetSpatialJacobian(inputPoint, sj0);
-  m_InitialTransform->GetSpatialHessian(inputPoint, sh0);
 
   /** Assume/demand that GetJacobianOfSpatialJacobian returns the same
    * nonZeroJacobianIndices as the GetJacobianOfSpatialHessian.
    */
-  m_CurrentTransform->GetJacobianOfSpatialJacobian(transformedPoint, sj1, jsj1, nonZeroJacobianIndices);
+  const bool initialHasSpatialHessian = m_InitialTransform->GetHasNonZeroSpatialHessian();
+  if (initialHasSpatialHessian)
+  {
+    m_InitialTransform->GetSpatialHessian(inputPoint, sh0);
+    m_CurrentTransform->GetJacobianOfSpatialJacobian(transformedPoint, sj1, jsj1, nonZeroJacobianIndices);
+  }
   m_CurrentTransform->GetJacobianOfSpatialHessian(transformedPoint, sh1, jsh, nonZeroJacobianIndices);
 
   typename SpatialJacobianType::InternalMatrixType sj0tvnl = sj0.GetTranspose();
@@ -1264,11 +1276,15 @@ AdvancedCombinationTransform<TScalarType, NDimensions>::GetJacobianOfSpatialHess
   {
     for (auto & matrix : spatialHessian)
     {
-      matrix = sj0t * (matrix * sj0);
+      // A zero matrix stays zero: in 3D, a B-spline leaves two thirds of them so.
+      if (!matrix.GetVnlMatrix().is_zero())
+      {
+        matrix = sj0t * (matrix * sj0);
+      }
     }
   }
 
-  if (m_InitialTransform->GetHasNonZeroSpatialHessian())
+  if (initialHasSpatialHessian)
   {
     for (unsigned int mu = 0; mu < nonZeroJacobianIndices.size(); ++mu)
     {
@@ -1288,7 +1304,7 @@ AdvancedCombinationTransform<TScalarType, NDimensions>::GetJacobianOfSpatialHess
     sh[dim] = sj0t * (sh1[dim] * sj0);
   }
 
-  if (m_InitialTransform->GetHasNonZeroSpatialHessian())
+  if (initialHasSpatialHessian)
   {
     for (unsigned int dim = 0; dim < SpaceDimension; ++dim)
     {

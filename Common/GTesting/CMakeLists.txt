@@ -8,6 +8,7 @@ set(ELX_COMMON_GTEST_SOURCES
   elxResampleInterpolatorGTest.cxx
   elxResamplerGTest.cxx
   elxTransformIOGTest.cxx
+  itkAdvancedCombinationTransformGTest.cxx
   itkAdvancedImageToImageMetricGTest.cxx
   itkAdvancedMeanSquaresImageToImageMetricGTest.cxx
   itkComputeImageExtremaFilterGTest.cxx
