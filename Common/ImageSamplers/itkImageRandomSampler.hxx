@@ -20,7 +20,7 @@
 
 #include "itkImageRandomSampler.h"
 
-#include "itkImageRandomConstIteratorWithIndex.h"
+#include "itkImageRandomConstIteratorWithIndexAndCustomGenerator.h"
 #include <itkDeref.h>
 #include <cassert>
 
@@ -60,8 +60,8 @@ ImageRandomSampler<TInputImage>::GenerateData()
   samples.resize(this->GetNumberOfSamples());
 
   /** Setup a random iterator over the input image. */
-  ImageRandomConstIteratorWithIndex<InputImageType> randIter(&inputImage, this->GetCroppedInputImageRegion());
-  randIter.ReinitializeSeed(Superclass::GetNextSeed());
+  ImageRandomConstIteratorWithIndexAndCustomGenerator<InputImageType> randIter(
+    &inputImage, this->GetCroppedInputImageRegion(), Superclass::GetRandomVariateGenerator());
   randIter.GoToBegin();
 
   if (mask == nullptr)
